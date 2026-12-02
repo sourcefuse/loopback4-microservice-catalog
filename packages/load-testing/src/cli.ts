@@ -25,6 +25,9 @@ const USAGE = `Usage:
   load-testing run <package-dir> --since <ref>
                                        Run only the scenarios that the changes since <ref> affect.
                                        A scenario says what it covers with the option covers.
+  load-testing check <package-dir> --since <ref>
+                                       Send no load. Exit 1 when a changed runtime file has no scenario
+                                       that covers it and no exempt entry. For the CI of a PR.
   load-testing run <package-dir> --verbose
                                        Print the full output of Artillery. By default the output is
                                        short: the first failed checks of a scenario, and the rest
@@ -44,6 +47,16 @@ Environment:
                             Required when LOAD_TESTS_USERS_FILE is set
   LOAD_TESTS_VERBOSE        Any value but 0 or false: the same as --verbose
   LOAD_TESTS_GIT            Absolute path of the git program for --since (default: git of PATH)`;
+
+/** Selects by the changes like `run --since`, and fails on an uncovered runtime file. */
+function check(pkgDir: string, env: NodeJS.ProcessEnv, since: string): number {
+  clearSelection(pkgDir);
+  const {selection} = loadPackage(pkgDir, env, since);
+  if (!selection) return 1;
+  printSelection(selection);
+  writeSelection(pkgDir, selection);
+  return selection.uncoveredFiles.length > 0 ? 1 : 0;
+}
 
 async function run(
   pkgDir: string,
@@ -191,8 +204,14 @@ async function dispatch(
   if (extra.length > 0) {
     throw new UsageError(`Unexpected argument '${extra[0]}'`);
   }
-  if (values.since !== undefined && command !== 'run') {
-    throw new UsageError('--since works only with the run command');
+  if (values.since !== undefined && command !== 'run' && command !== 'check') {
+    throw new UsageError('--since works only with the run and check commands');
+  }
+  if (command === 'check' && pkg && values.since === undefined) {
+    throw new UsageError('check needs --since <ref>');
+  }
+  if (command === 'check' && pkg && values.since !== undefined) {
+    return check(path.resolve(pkg), env, values.since);
   }
   if (command !== 'run' || !pkg) {
     printError(USAGE);

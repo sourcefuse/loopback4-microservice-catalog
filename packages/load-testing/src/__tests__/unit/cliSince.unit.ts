@@ -77,7 +77,7 @@ describe('main --since', () => {
     write(`${LOAD}/config.ts`);
     write(
       `${PKG}/dist/__tests__/load/config.js`,
-      `exports.default = {phases: [{arrivalRate: 3, duration: 1}], thresholds: {default: {}}, runAllWhen: ['packages/core/**'], ${FAKE_ENGINE}};`,
+      `exports.default = {phases: [{arrivalRate: 3, duration: 1}], thresholds: {default: {}}, runAllWhen: ['packages/core/**'], runtimeFiles: ['services/**'], exempt: [{pattern: 'services/**/*.types.ts', reason: 'types only'}], ${FAKE_ENGINE}};`,
     );
     write('services/deal/src/deal.ts');
     write('services/other/src/other.ts');
@@ -218,7 +218,7 @@ load.it('lists others', [load.get('/b')], {covers: ['services/other/src/**']});`
 
     expect(code).to.equal(0);
     expect(out).to.match(
-      /no scenario covers them[^]*facades\/a\/src\/new\.controller\.ts/,
+      /no scenario that covers them[^]*facades\/a\/src\/new\.controller\.ts/,
     );
     expect(selection().uncoveredFiles).to.deepEqual([
       'facades/a/src/new.controller.ts',
@@ -406,6 +406,58 @@ load.it('lists others', [load.get('/b')], {covers: ['services/other/src/**']});`
     expect(selection().uncoveredFiles).to.deepEqual([]);
   });
 
+  const check = () =>
+    runMain(['check', path.join(repo, PKG), '--since', 'HEAD~1'], NO_LOGIN);
+
+  it('check exits 0 when every changed runtime file is covered', async () => {
+    write('services/deal/src/deal.ts', 'y');
+    commit();
+
+    expect((await check()).code).to.equal(0);
+  });
+
+  it('check exits 1 for an uncovered file of a service outside the package', async () => {
+    write('services/new/src/new.controller.ts');
+    commit();
+
+    const {code, out} = await check();
+
+    expect(code).to.equal(1);
+    expect(out).to.match(/services\/new\/src\/new\.controller\.ts/);
+    expect(selection().uncoveredFiles).to.deepEqual([
+      'services/new/src/new.controller.ts',
+    ]);
+  });
+
+  it('check ignores an exempt file', async () => {
+    write('services/new/src/new.types.ts');
+    commit();
+
+    expect((await check()).code).to.equal(0);
+  });
+
+  it('run --since only warns about an uncovered file of a service', async () => {
+    write('services/new/src/new.controller.ts');
+    commit();
+
+    const {code} = await since();
+
+    expect(code).to.equal(0);
+    expect(selection().uncoveredFiles).to.deepEqual([
+      'services/new/src/new.controller.ts',
+    ]);
+  });
+
+  it('check needs --since', async () => {
+    const {code, out} = await runMain(
+      ['check', path.join(repo, PKG)],
+      NO_LOGIN,
+    );
+
+    expect(code).to.equal(1);
+    expect(out).to.match(/check needs --since/);
+  });
+
   it('refuses --since for a command other than run', async () => {
     const {code, out} = await runMain(
       ['report', path.join(repo, PKG), '--since', 'HEAD'],
@@ -413,6 +465,6 @@ load.it('lists others', [load.get('/b')], {covers: ['services/other/src/**']});`
     );
 
     expect(code).to.equal(1);
-    expect(out).to.match(/--since works only with the run command/);
+    expect(out).to.match(/--since works only with the run and check commands/);
   });
 });

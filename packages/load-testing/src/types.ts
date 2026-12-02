@@ -225,6 +225,20 @@ export type LoadTestConfig = {
    */
   runAllWhen?: string[];
   /**
+   * Used by `--since` and `check`. Patterns (relative to the workspace root)
+   * of runtime files outside the folder of the package, for example the
+   * services that the facade calls. A changed file that matches one of them
+   * is reported in `uncoveredFiles` when no scenario covers it. The files of
+   * the package folder are always checked.
+   */
+  runtimeFiles?: string[];
+  /**
+   * Used by `--since` and `check`. Changed files that need no scenario, for
+   * example constants or types. Each entry has a `reason` that a reviewer
+   * reads in the PR. These files are not reported in `uncoveredFiles`.
+   */
+  exempt?: Array<{pattern: string; reason: string}>;
+  /**
    * Hide secrets in the output of Artillery. The login token, JWTs, and
    * `Bearer` values are always hidden: these rules cannot be turned off.
    * The rules here hide more.

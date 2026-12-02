@@ -505,6 +505,29 @@ describe('configProblems', () => {
     ]);
   });
 
+  it('accepts runtimeFiles and exempt, and finds what is wrong', () => {
+    expect(
+      configProblems({
+        ...GOOD,
+        runtimeFiles: ['services/a/src/**'],
+        exempt: [{pattern: 'services/a/src/types/**', reason: 'types'}],
+      }),
+    ).to.deepEqual([]);
+    expect(
+      configProblems({
+        ...GOOD,
+        runtimeFiles: ['/abs'],
+        exempt: [{pattern: 'x/**', reason: ' '}, {pattern: '../up'}],
+      }),
+    ).to.deepEqual([
+      'runtimeFiles[0] must be relative to the root, with no leading ! : /abs',
+      'exempt[0].reason must be text that is not empty',
+      'exempt[1].pattern[0] must stay inside the root: ../up',
+      'exempt[1].reason must be text that is not empty',
+    ]);
+    expect(configProblems({...GOOD, exempt: 'x'})).to.have.length(1);
+  });
+
   it('accepts output limits, and finds a value that is not a whole number', () => {
     expect(
       configProblems({...GOOD, output: {failedRequests: 0, errorLines: 10}}),
