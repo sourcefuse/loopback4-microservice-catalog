@@ -429,6 +429,36 @@ load.it('lists others', [load.get('/b')], {covers: ['services/other/src/**']});`
     ]);
   });
 
+  it('check needs no URL, login or load, and never runs a hook or the engine', async () => {
+    const boom = (what: string) => `throw new Error('${what} must not run')`;
+    write(
+      `${PKG}/dist/__tests__/load/config.js`,
+      `exports.default = {phases: [{arrivalRate: 3, duration: 1}], thresholds: {default: {}}, runtimeFiles: ['services/**'], engine: {name: 'fake', run: async () => { ${boom('engine')}; }}};`,
+    );
+    scenarioFile(
+      's',
+      `load.it('lists deals', [load.get('/a')], {covers: ['services/deal/src/**'], before: async () => { ${boom('before')}; }});`,
+    );
+    commit();
+    write('services/deal/src/deal.ts', 'y');
+    commit();
+
+    const {code, out} = await runMain(
+      ['check', path.join(repo, PKG), '--since', 'HEAD~1'],
+      {
+        LOAD_TESTS_BASE_URL: undefined,
+        LOAD_TESTS_AUTH_SERVICE_URL: undefined,
+        LOAD_TESTS_USERS_FILE: path.join(repo, 'missing.json'),
+        LOAD_TESTS_CLIENT_ID: undefined,
+        LOAD_TESTS_CLIENT_SECRET: undefined,
+        CI: undefined,
+      },
+    );
+
+    expect(code).to.equal(0);
+    expect(out).not.to.match(/must not run/);
+  });
+
   it('check ignores an exempt file', async () => {
     write('services/new/src/new.types.ts');
     commit();

@@ -182,6 +182,46 @@ function errorStack(err: unknown): string {
     : describeThrown(err);
 }
 
+function validateSince(
+  command: string | undefined,
+  pkg: string | undefined,
+  since: string | undefined,
+) {
+  if (since !== undefined && command !== 'run' && command !== 'check') {
+    throw new UsageError('--since works only with the run and check commands');
+  }
+  if (command === 'check' && pkg && since === undefined) {
+    throw new UsageError('check needs --since <ref>');
+  }
+}
+
+function isVerbose(flag: boolean | undefined, env: NodeJS.ProcessEnv) {
+  return (
+    flag === true ||
+    !['', '0', 'false'].includes(
+      (env.LOAD_TESTS_VERBOSE ?? '').trim().toLowerCase(),
+    )
+  );
+}
+
+async function runCancellable(
+  pkgDir: string,
+  env: NodeJS.ProcessEnv,
+  since: string | undefined,
+  verboseFlag: boolean | undefined,
+): Promise<number> {
+  const cancel = new Cancellation();
+  try {
+    return await run(pkgDir, cancel, env, since, isVerbose(verboseFlag, env));
+  } catch (err) {
+    if (cancel.exitCode === undefined) throw err;
+    printError('\nCancelled.');
+    return cancel.exitCode;
+  } finally {
+    cancel.dispose();
+  }
+}
+
 async function dispatch(
   args: string[],
   env: NodeJS.ProcessEnv,
@@ -204,12 +244,7 @@ async function dispatch(
   if (extra.length > 0) {
     throw new UsageError(`Unexpected argument '${extra[0]}'`);
   }
-  if (values.since !== undefined && command !== 'run' && command !== 'check') {
-    throw new UsageError('--since works only with the run and check commands');
-  }
-  if (command === 'check' && pkg && values.since === undefined) {
-    throw new UsageError('check needs --since <ref>');
-  }
+  validateSince(command, pkg, values.since);
   if (command === 'check' && pkg && values.since !== undefined) {
     return check(path.resolve(pkg), env, values.since);
   }
@@ -217,19 +252,5 @@ async function dispatch(
     printError(USAGE);
     return 1;
   }
-  const cancel = new Cancellation();
-  try {
-    const verbose =
-      values.verbose === true ||
-      !['', '0', 'false'].includes(
-        (env.LOAD_TESTS_VERBOSE ?? '').trim().toLowerCase(),
-      );
-    return await run(path.resolve(pkg), cancel, env, values.since, verbose);
-  } catch (err) {
-    if (cancel.exitCode === undefined) throw err;
-    printError('\nCancelled.');
-    return cancel.exitCode;
-  } finally {
-    cancel.dispose();
-  }
+  return runCancellable(path.resolve(pkg), env, values.since, values.verbose);
 }
