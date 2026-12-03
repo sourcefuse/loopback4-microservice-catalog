@@ -70,6 +70,12 @@
     "typescript": "~5.9.3"
   },
   "overrides": {
+    "engine.io-client": {
+      "ws": "~8.23.1"
+    },
+    "socket.io-adapter": {
+      "ws": "~8.23.1"
+    },
     "undici": "^6.24.0",
     "fast-uri": "^3.1.9",
     "serialize-javascript": "^7.0.3",

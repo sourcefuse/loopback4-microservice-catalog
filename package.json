@@ -31,6 +31,9 @@
     }
   },
   "overrides": {
+    "engine.io-client": {
+      "ws": "~8.23.1"
+    },
     "basic-ftp": "^6.2.3",
     "hono": "^4.13.16",
     "follow-redirects": "^1.16.1",

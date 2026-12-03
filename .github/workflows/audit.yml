@@ -27,7 +27,7 @@ jobs:
         run: |
           npm audit --json | node -e '
             const fs = require("fs");
-            const auditLevel = (process.argv[2] || "critical").toLowerCase();
+            const auditLevel = (process.argv[1] || "critical").toLowerCase();
             const raw = fs.readFileSync(0).toString("utf-8");
             let vulnerabilities = {};
             try {
@@ -37,7 +37,45 @@ jobs:
               console.error("Failed to parse npm audit output:", e.message || e);
               process.exit(2);
             }
-            const result = Object.values(vulnerabilities).filter((i) => i && i.severity && i.severity.toLowerCase() === auditLevel);
+            const rank = {low: 1, moderate: 2, high: 3, critical: 4};
+            const minRank = rank[auditLevel] || rank.critical;
+            // GHSA ids listed in .auditignore are skipped (see the file for why)
+            let ignored = new Set();
+            try {
+              ignored = new Set(
+                fs.readFileSync(".auditignore", "utf-8")
+                  .split("\n")
+                  .map((l) => l.trim())
+                  .filter((l) => l && !l.startsWith("#")),
+              );
+            } catch (e) {
+              // no ignore file
+            }
+            const ghsa = (via) => String(via.url || "").split("/").pop();
+            // A package is ignorable when every advisory behind it is listed,
+            // directly or through the packages it is affected by.
+            const memo = {};
+            const onlyIgnored = (name, seen = new Set()) => {
+              if (name in memo) return memo[name];
+              if (seen.has(name)) return true;
+              seen.add(name);
+              const item = vulnerabilities[name];
+              if (!item) return false;
+              const result = (item.via || []).every((via) =>
+                typeof via === "string"
+                  ? onlyIgnored(via, seen)
+                  : ignored.has(ghsa(via)),
+              );
+              memo[name] = result;
+              return result;
+            };
+            const result = Object.values(vulnerabilities).filter(
+              (i) =>
+                i &&
+                i.severity &&
+                rank[i.severity.toLowerCase()] >= minRank &&
+                !onlyIgnored(i.name),
+            );
             if (result.length) {
               console.log(JSON.stringify(result, null, 2));
               process.exit(1);
