@@ -32,6 +32,9 @@ jobs:
             let vulnerabilities = {};
             try {
               const parsed = JSON.parse(raw || "{}");
+              if (parsed.error || !parsed.metadata) {
+                throw new Error(parsed.message || "no audit metadata in the output");
+              }
               vulnerabilities = parsed.vulnerabilities || {};
             } catch (e) {
               console.error("Failed to parse npm audit output:", e.message || e);
@@ -39,14 +42,19 @@ jobs:
             }
             const rank = {low: 1, moderate: 2, high: 3, critical: 4};
             const minRank = rank[auditLevel] || rank.critical;
-            // GHSA ids listed in .auditignore are skipped (see the file for why)
+            // GHSA ids listed in .auditignore are skipped (see the file for why).
+            // A line may carry exp:YYYY-MM-DD, after which it is no longer ignored.
+            const today = new Date().toISOString().slice(0, 10);
             let ignored = new Set();
             try {
               ignored = new Set(
                 fs.readFileSync(".auditignore", "utf-8")
                   .split("\n")
                   .map((l) => l.trim())
-                  .filter((l) => l && !l.startsWith("#")),
+                  .filter((l) => l && !l.startsWith("#"))
+                  .map((l) => l.split(/\s+/))
+                  .filter(([, exp = ""]) => !exp.startsWith("exp:") || exp.slice(4) >= today)
+                  .map(([id]) => id),
               );
             } catch (e) {
               // no ignore file
@@ -54,9 +62,9 @@ jobs:
             const ghsa = (via) => String(via.url || "").split("/").pop();
             // A package is ignorable when every advisory behind it is listed,
             // directly or through the packages it is affected by.
-            const memo = {};
+            const memo = new Map();
             const onlyIgnored = (name, seen = new Set()) => {
-              if (name in memo) return memo[name];
+              if (memo.has(name)) return memo.get(name);
               if (seen.has(name)) return true;
               seen.add(name);
               const item = vulnerabilities[name];
@@ -66,7 +74,7 @@ jobs:
                   ? onlyIgnored(via, seen)
                   : ignored.has(ghsa(via)),
               );
-              memo[name] = result;
+              memo.set(name, result);
               return result;
             };
             const result = Object.values(vulnerabilities).filter(
@@ -80,7 +88,7 @@ jobs:
               console.log(JSON.stringify(result, null, 2));
               process.exit(1);
             } else {
-              console.log('[]');
+              console.log("[]");
             }
           ' high
 
@@ -90,4 +98,4 @@ jobs:
     if: success()
     steps:
       - name: Final status
-        run: echo "✅ npm audit passed for Node.js 20, 22 and 24"
+        run: echo "✅ npm audit passed for Node.js 22 and 24"
