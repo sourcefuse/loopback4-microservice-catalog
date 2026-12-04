@@ -198,6 +198,27 @@ function maskProblems(mask: MaskOptions | undefined): string[] {
   return problems;
 }
 
+/** Returns what is wrong with `exempt`: each entry needs a pattern and a reason. */
+function exemptProblems(exempt: unknown): string[] {
+  if (exempt === undefined) return [];
+  if (!Array.isArray(exempt)) {
+    return [
+      "exempt must be a list, for example [{pattern: 'src/types/**', reason: '...'}]",
+    ];
+  }
+  return exempt.flatMap((entry, index) => {
+    const {pattern, reason} = (entry ?? {}) as Record<string, unknown>;
+    const reasonProblem =
+      typeof reason === 'string' && reason.trim() !== ''
+        ? []
+        : [`exempt[${index}].reason must be text that is not empty`];
+    return [
+      ...patternProblems([pattern], `exempt[${index}].pattern`),
+      ...reasonProblem,
+    ];
+  });
+}
+
 /**
  * Returns what is wrong with the values of the config. Empty means nothing.
  * The type checks the keys when the package builds.
@@ -214,6 +235,8 @@ export function configProblems(config: unknown): string[] {
     apis,
     reporters,
     runAllWhen,
+    runtimeFiles,
+    exempt,
     mask,
     output,
   } = config as Partial<LoadTestConfig>;
@@ -229,6 +252,8 @@ export function configProblems(config: unknown): string[] {
     ...apisProblems(apis),
     ...reporterProblems(reporters),
     ...patternProblems(runAllWhen, 'runAllWhen'),
+    ...patternProblems(runtimeFiles, 'runtimeFiles'),
+    ...exemptProblems(exempt),
     ...maskProblems(mask),
     ...outputProblems(output),
   ];

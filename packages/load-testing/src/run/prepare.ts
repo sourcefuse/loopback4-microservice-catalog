@@ -69,6 +69,7 @@ export function loadPackage(
           changesSince(pkgDir, since),
           pkgDir,
           config.runAllWhen ?? [],
+          config,
         );
   const scenarios = changed?.selected ?? picked;
   const declared = picked.flatMap(s => [...s.endpoints.keys()]);

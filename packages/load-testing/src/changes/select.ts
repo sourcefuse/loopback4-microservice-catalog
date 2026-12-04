@@ -36,8 +36,9 @@ export type ChangeSelection = {
   changedFiles: string[];
   scenarios: SelectionEntry[];
   /**
-   * Changed files in the folder of the package that no scenario covers and
-   * no trigger names. A scenario may need a new `covers` pattern.
+   * Changed files in the folder of the package, or that match `runtimeFiles`,
+   * that no scenario covers, no trigger names and no `exempt` entry names.
+   * A scenario may need a new `covers` pattern.
    */
   uncoveredFiles: string[];
   nothingSelected: boolean;
@@ -125,6 +126,10 @@ export function selectByChanges(
   changes: Changes,
   pkgDir: string,
   runAllWhen: string[],
+  {
+    runtimeFiles = [],
+    exempt = [],
+  }: {runtimeFiles?: string[]; exempt?: Array<{pattern: string}>} = {},
 ): {selected: LoadedScenario[]; selection: ChangeSelection} {
   checkCovers(picked, changes.tracked);
   const {files, pkgPath} = changes;
@@ -175,7 +180,11 @@ export function selectByChanges(
         })),
       ],
       uncoveredFiles: files.filter(
-        file => file.startsWith(prefix) && !used.has(file),
+        file =>
+          (file.startsWith(prefix) ||
+            runtimeFiles.some(pattern => matches(file, pattern))) &&
+          !used.has(file) &&
+          !exempt.some(({pattern}) => matches(file, pattern)),
       ),
       nothingSelected: selected.length === 0,
     },

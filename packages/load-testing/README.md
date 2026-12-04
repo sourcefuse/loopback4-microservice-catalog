@@ -1158,7 +1158,7 @@ The CLI needs `git` on the `PATH`. It runs no other program.
 
 #### The report
 
-The CLI prints the ref, the commits, and each scenario with its state and the reason. It also warns about changed files in the folder of the package that no scenario covers and no trigger names. This often means that a new controller needs a `covers` pattern. The warning does not change the exit code.
+The CLI prints the ref, the commits, and each scenario with its state and the reason. It also warns about changed runtime files that no scenario covers and no trigger names. A runtime file is in the folder of the package, or matches `runtimeFiles` in `config.ts`. Often a new controller needs a `covers` pattern. The warning does not change the exit code of `run`. A file that matches an `exempt` entry is not reported.
 
 The CLI writes the same data to `src/__tests__/load/.out/selection.json`. This format is stable, and a CI script can read it.
 
@@ -1167,8 +1167,16 @@ The CLI writes the same data to `src/__tests__/load/.out/selection.json`. This f
 | `ref`, `mergeBase`, `head` | The ref that we passed, and the two commits that the CLI compared. |
 | `changedFiles` | The changed files, relative to the root. |
 | `scenarios` | A list of `{scenario, state, reason?}`. `state` is `selected`, `not selected` or `skipped`. `reason` is set for `selected`. |
-| `uncoveredFiles` | The changed files of the package that no scenario covers. |
+| `uncoveredFiles` | The changed runtime files that no scenario covers and no `exempt` entry names. |
 | `nothingSelected` | `true` when no scenario runs. |
+
+#### Block code that has no load test
+
+`load-testing check <package-dir> --since <ref>` selects like `run --since`, but sends no load and needs no URL or login. It exits with 1 when `uncoveredFiles` is not empty. The check is static, so run it in the CI of the PR, before the merge. `run` in CD still only warns.
+
+- `runtimeFiles` lists the runtime files outside the folder of the package, for example the services that the facade calls: `runtimeFiles: ['services/deal-service/src/**']`.
+- `exempt` lists the files that need no scenario, for example constants or types. Each entry needs a `reason`, and the reviewer reads it in the PR: `exempt: [{pattern: 'services/deal-service/src/types/**', reason: 'Types only'}]`.
+- Until the CI of the PR requires `check`, the CD script reads `uncoveredFiles` in `selection.json`. It does not promote when the list is not empty.
 
 #### What the CI script does
 
@@ -2078,6 +2086,8 @@ The type checks the keys when we build. When the CLI starts, it also checks the 
 | `maxHeavyApis` | whole number, 0 or more | `0` | How many heavy APIs the package can have. |
 | `loginWaitSeconds` | number, 0 or more | `300` | The most seconds that the login of the pool waits in total on a 429. See [Login errors and the rate limit](#login-errors-and-the-rate-limit). |
 | `runAllWhen` | `string[]` | none | Patterns of files that make every scenario run with `--since`. See [Run only what a change affects](#run-only-what-a-change-affects). |
+| `runtimeFiles` | `string[]` | none | Patterns of runtime files outside the package folder that `--since` and `check` report when no scenario covers them. See [Block code that has no load test](#block-code-that-has-no-load-test). |
+| `exempt` | `{pattern, reason}[]` | none | Files that need no scenario. Each entry needs a reason. |
 | `tokenCheck` | `TokenCheck` | the default token check | Replaces the default check of the token life. See [Log in](#log-in). |
 | `reporters` | `Reporter[]` | `[consoleReporter()]` | Who gets the result. An empty list prints no result. See [Report](#report). |
 | `engine` | `Engine` | `artillery()` | Who runs the load. See [Engines](#engines). |

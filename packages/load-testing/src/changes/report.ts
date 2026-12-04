@@ -28,7 +28,7 @@ export function printSelection(selection: ChangeSelection): void {
   }
   if (uncoveredFiles.length > 0) {
     print(
-      'Warning: these changed files are in the package, and no scenario covers them. A scenario may need a new covers pattern:',
+      'Warning: these changed runtime files have no scenario that covers them. A scenario may need a new covers pattern, or the file needs an exempt entry with a reason:',
     );
     for (const file of uncoveredFiles) print(`  ${file}`);
   }
