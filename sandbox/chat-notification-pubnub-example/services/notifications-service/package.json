@@ -87,6 +87,9 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
+    "engine.io-client": {
+      "ws": "^8.23.1"
+    },
     "msgpack5": "^6.1.0",
     "basic-ftp": "^6.2.3",
     "postman-request": {

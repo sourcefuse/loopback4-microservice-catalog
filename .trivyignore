@@ -1,0 +1,24 @@
+# tar 7 advisories that are fixed only in tar 8.
+# tar 8 changed its extract/create API (promise based, no stream use). The latest
+# pacote (22.0.2) and node-gyp (13.1.0) still require tar 7 and crash under tar 8,
+# so tar cannot be bumped yet.
+# Remove this file (and .auditignore, and the ignorefile line in trivy.yaml) once
+# pacote and node-gyp support tar 8. Each entry expires on 2027-03-03.
+CVE-2026-140230 exp:2027-03-03
+CVE-2026-140231 exp:2027-03-03
+CVE-2026-140234 exp:2027-03-03
+CVE-2026-140235 exp:2027-03-03
+CVE-2026-140236 exp:2027-03-03
+CVE-2026-140238 exp:2027-03-03
+CVE-2026-140239 exp:2027-03-03
+CVE-2026-140240 exp:2027-03-03
+CVE-2026-140241 exp:2027-03-03
+CVE-2026-140244 exp:2027-03-03
+CVE-2026-140245 exp:2027-03-03
+CVE-2026-140246 exp:2027-03-03
+CVE-2026-140247 exp:2027-03-03
+CVE-2026-140248 exp:2027-03-03
+CVE-2026-140249 exp:2027-03-03
+CVE-2026-140250 exp:2027-03-03
+CVE-2026-140251 exp:2027-03-03
+CVE-2026-140252 exp:2027-03-03

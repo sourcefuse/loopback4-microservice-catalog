@@ -1,0 +1,24 @@
+# npm audit advisories ignored by .github/workflows/audit.yml (one GHSA id per line).
+# These are tar 7 advisories fixed only in tar 8, which pacote and node-gyp (and
+# therefore lerna, cacache, sqlite3 and @mapbox/node-pre-gyp) cannot use yet.
+# Each entry expires on its exp:YYYY-MM-DD date (same as .trivyignore), after which
+# the gate fails again. Remove this file (and .trivyignore) once pacote and node-gyp support tar 8.
+GHSA-25mm-r35j-6hgm exp:2027-03-03
+GHSA-3wwj-8j6r-q339 exp:2027-03-03
+GHSA-4pf9-5fpx-xmr6 exp:2027-03-03
+GHSA-6wwr-g865-f46r exp:2027-03-03
+GHSA-72fp-85cc-g945 exp:2027-03-03
+GHSA-7c32-79xj-j3jp exp:2027-03-03
+GHSA-98v3-7xjr-fg83 exp:2027-03-03
+GHSA-9hmx-4f52-v64x exp:2027-03-03
+GHSA-ffhw-4r4q-5cwv exp:2027-03-03
+GHSA-gvrf-jx37-rjv5 exp:2027-03-03
+GHSA-hqgx-p3r3-2cfg exp:2027-03-03
+GHSA-jmj2-9c5q-vw73 exp:2027-03-03
+GHSA-mhqm-9wj8-w7r4 exp:2027-03-03
+GHSA-mpg7-vg3p-wc3m exp:2027-03-03
+GHSA-p96f-8xj2-g85p exp:2027-03-03
+GHSA-qv2w-fc3h-pm27 exp:2027-03-03
+GHSA-rgjp-p5j7-w36x exp:2027-03-03
+GHSA-wpwg-r92p-fjjh exp:2027-03-03
+GHSA-xm6h-2993-3ch9 exp:2027-03-03

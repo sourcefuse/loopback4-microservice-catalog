@@ -31,6 +31,9 @@
     }
   },
   "overrides": {
+    "engine.io-client": {
+      "ws": "^8.23.1"
+    },
     "basic-ftp": "^6.2.3",
     "hono": "^4.13.16",
     "follow-redirects": "^1.16.1",
@@ -79,7 +82,7 @@
     "lodash": "^4.18.0",
     "undici": "^6.24.0",
     "axios": "^1.15.2",
-    "tar": "^7.5.22",
+    "tar": "^7.5.24",
     "minimatch@10": "^11.0.1",
     "underscore": "^1.13.8",
     "simple-git": "^4.0.2",
