@@ -83,6 +83,7 @@
     "undici": "^6.24.0",
     "axios": "^1.15.2",
     "tar": "^7.5.24",
+    "minimatch@9": "^11.0.8",
     "minimatch@10": "^11.0.1",
     "underscore": "^1.13.8",
     "simple-git": "^4.0.2",
