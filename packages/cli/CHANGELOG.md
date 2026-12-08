@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## <small>14.0.3 (2026-12-08)</small>
+
+* fix(deps): resolve trivy and npm audit failures from new cves (#2665) ([2f67405](https://github.com/sourcefuse/loopback4-microservice-catalog/commit/2f67405)), closes [#2665](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2665) [#2664](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2664) [#2664](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2664)
+
+
+
+
+
 ## <small>14.0.2 (2026-11-19)</small>
 
 * fix(cli): ignore node_modules/.bin in nft trace (#2632) ([0ece5ee](https://github.com/sourcefuse/loopback4-microservice-catalog/commit/0ece5ee)), closes [#2632](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2632)
