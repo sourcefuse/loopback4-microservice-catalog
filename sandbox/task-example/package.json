@@ -79,7 +79,7 @@
     "loopback-connector-kv-redis": "^4.0.0",
     "loopback-connector-postgresql": "^7.2.3",
     "node-fetch": "^2.7.0",
-    "nodemon": "^2.0.22",
+    "nodemon": "^3.1.14",
     "tslib": "^2.8.1"
   },
   "devDependencies": {
