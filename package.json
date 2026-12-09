@@ -67,7 +67,8 @@
     "tmp": "^0.2.7",
     "yeoman-environment": "^6.0.1",
     "yeoman-generator": {
-      "pacote": "^21.5.1"
+      "pacote": "^21.5.1",
+      "mem-fs-editor": "9.6.0"
     },
     "lerna": {
       "pacote": "^21.5.1"
@@ -93,6 +94,7 @@
     "uuid@<11.1.1": "^11.1.1",
     "uuid@13.0.0": "^13.0.1",
     "@opentelemetry/core": "^2.8.0",
+    "csv-parse@5": "^7.0.2",
     "typedoc": {
       "minimatch": "^10.2.5"
     },
@@ -100,7 +102,10 @@
     "github-username": {
       "@octokit/rest": "^20.1.2"
     },
-    "glob@>=9": "^14.0.2"
+    "glob@>=9": "^14.0.6",
+    "bunyan": {
+      "mv": "2.0.3"
+    }
   },
   "dependencies": {
     "@lavamoat/allow-scripts": "^3.4.1",
