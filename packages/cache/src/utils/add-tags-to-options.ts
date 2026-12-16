@@ -15,9 +15,7 @@ export function addTagsToOptions(
   options?: ICachedMethodOptions,
   tags?: string[],
 ): ICachedMethodOptions {
-  if (!options) {
-    options = {};
-  }
+  options ??= {};
   if (tags?.length) {
     options.tags = (options.tags ?? []).concat(tags);
   }

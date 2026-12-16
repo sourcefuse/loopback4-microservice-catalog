@@ -15,6 +15,12 @@
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^16.2.1",
     "@lavamoat/preinstall-always-fail": "^2.1.1",
+    "@loopback/boot": "^9.0.1",
+    "@loopback/context": "^9.0.1",
+    "@loopback/core": "^8.0.1",
+    "@loopback/repository": "^9.0.1",
+    "@loopback/rest": "^16.0.1",
+    "@typescript/native": "npm:typescript@~7.0.2",
     "commitizen": "^4.2.5",
     "custom-sf-changelog": "file:packages/custom-sf-changelog",
     "cz-conventional-changelog": "^3.3.0",
@@ -23,7 +29,7 @@
     "lerna": "^9.0.7",
     "typedoc": "0.28.18",
     "typedoc-plugin-markdown": "^4.4.2",
-    "typescript": "^5.9.3"
+    "typescript": "npm:@typescript/typescript6@~6.0.2"
   },
   "config": {
     "commitizen": {
@@ -108,7 +114,18 @@
     },
     "rate-limit-mongo": {
       "mongodb": "^7.8.0"
-    }
+    },
+    "@lavamoat/allow-scripts": {
+      "yargs@17.7.2": "^17.7.3"
+    },
+    "@sourceloop/audit-log@11": {
+      "@sourceloop/core": "^21.0.0 || ^22.0.0"
+    },
+    "@loopback/core@>=7 <9": "$@loopback/core",
+    "@loopback/repository@>=8 <10": "$@loopback/repository",
+    "@loopback/rest@>=15 <17": "$@loopback/rest",
+    "@loopback/boot@>=8 <10": "$@loopback/boot",
+    "@loopback/context@>=8 <10": "$@loopback/context"
   },
   "dependencies": {
     "@lavamoat/allow-scripts": "^3.4.1",
@@ -136,6 +153,7 @@
       "@lavamoat/preinstall-always-fail": false,
       "lerna>nx": false,
       "lerna>nx>@parcel/watcher": false,
+      "@loopback/rest-explorer>swagger-ui-dist>@scarf/scarf": false,
       "bcrypt": true,
       "sqlite3": true
     }

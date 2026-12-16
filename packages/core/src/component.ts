@@ -2,6 +2,7 @@
 //
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
+/// <reference types="i18n" preserve="true" />
 import {
   Binding,
   Component,
@@ -202,14 +203,15 @@ export class CoreComponent implements Component {
     username: string,
     password: string,
   ) => boolean {
-    return this.coreConfig.swaggerAuthenticate
-      ? this.coreConfig.swaggerAuthenticate
-      : (req, username, password) => {
-          return (
-            username === this.coreConfig.swaggerUsername &&
-            password === this.coreConfig.swaggerPassword
-          );
-        };
+    return (
+      this.coreConfig.swaggerAuthenticate ??
+      ((req, username, password) => {
+        return (
+          username === this.coreConfig.swaggerUsername &&
+          password === this.coreConfig.swaggerPassword
+        );
+      })
+    );
   }
 
   localeObj: i18nAPI = {} as i18nAPI;
