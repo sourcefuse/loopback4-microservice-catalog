@@ -22,13 +22,19 @@
     "husky": "^7.0.4",
     "lerna": "^9.0.7",
     "nyc": "^15.1.0",
-    "run-s": "^0.0.0"
+    "run-s": "^0.0.0",
+    "typescript": "npm:@typescript/typescript6@~6.0.2"
   },
   "workspaces":["packages/*", "services/*", "facades/*"],
   "overrides":{
     "@commitlint/config-lerna-scopes":{
       "lerna":"^9.0.7"
-    }
+    },
+    "@loopback/core@>=7 <9": "^8.0.1",
+    "@loopback/repository@>=8 <10": "^9.0.1",
+    "@loopback/rest@>=15 <17": "^16.0.1",
+    "@loopback/boot@>=8 <10": "^9.0.1",
+    "@loopback/context@>=8 <10": "^9.0.1"
   },
   "config": {
     "commitizen": {
