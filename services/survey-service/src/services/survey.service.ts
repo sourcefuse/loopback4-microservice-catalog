@@ -1,5 +1,5 @@
 import {BindingScope, inject, injectable, service} from '@loopback/core';
-import {AnyObject, Filter, repository} from '@loopback/repository';
+import {AnyObject, Count, Filter, repository} from '@loopback/repository';
 import {HttpErrors} from '@loopback/rest';
 import {ILogger, LOGGER} from '@sourceloop/core';
 import jsdom from 'jsdom';
@@ -396,7 +396,7 @@ export class SurveyService {
   }
 
   async approveSurveyQuestions(surveyId: string) {
-    const promiseArr: AnyObject[] = [];
+    const promiseArr: Promise<Count>[] = [];
     const updateObj: AnyObject = {status: QuestionStatus.APPROVED};
 
     promiseArr.push(
