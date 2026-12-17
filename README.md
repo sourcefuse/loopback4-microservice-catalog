@@ -65,6 +65,8 @@ ARC API runs on LoopBack 8, but some extensions it uses, such as `loopback4-auth
 
 The last two are needed only if you use `@sourceloop/audit-log` 11 or `@sourceloop/vault` 10, until those packages move to `@sourceloop/core` 22; without them each one gets its own older copy of `@sourceloop/core` and LoopBack 7.
 
+A monorepo needs npm 11 or later. npm 10, which ships with Node.js 22, ignores the root `overrides` inside a workspace when a `package-lock.json` already exists, so adding a service or a LoopBack package fails with `ERESOLVE`. A monorepo scaffolded with `sl scaffold` declares this in `devEngines`, so npm 10 stops with `EBADDEVENGINES` instead. On Node.js 22, run `npm install -g npm@11` first, also in Docker images and CI jobs that use Node.js 22. Node.js 24 and 26 ship with npm 11.
+
 ## Pre-built Micro-services
 
 There are currently 14 Microservices provided and actively maintained:

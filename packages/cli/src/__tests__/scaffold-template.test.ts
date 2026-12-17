@@ -31,6 +31,14 @@ describe('scaffold root package.json', () => {
     });
   });
 
+  it('requires npm 11, since npm 10 ignores the root overrides inside a workspace once a lockfile exists', () => {
+    const {devEngines} = scaffoldedRootPackage();
+
+    expect(devEngines).to.deep.equal({
+      packageManager: {name: 'npm', version: '>=11', onFail: 'error'},
+    });
+  });
+
   it('hoists the TypeScript 6 API of the table, so eslint does not load the TypeScript 4 of commitlint', () => {
     const {devDependencies} = scaffoldedRootPackage();
 

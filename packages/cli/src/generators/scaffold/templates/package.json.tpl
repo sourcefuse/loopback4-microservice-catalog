@@ -25,6 +25,13 @@
     "run-s": "^0.0.0",
     "typescript": "npm:@typescript/typescript6@~6.0.2"
   },
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11",
+      "onFail": "error"
+    }
+  },
   "workspaces":["packages/*", "services/*", "facades/*"],
   "overrides":{
     "@commitlint/config-lerna-scopes":{
