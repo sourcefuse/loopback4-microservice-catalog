@@ -16,7 +16,7 @@ npm install @sourceloop/core
 
 ### LoopBack 8 overrides
 
-`@sourceloop/core` uses LoopBack 8, but some extensions it works with, such as `loopback4-authentication`, `loopback4-soft-delete`, `loopback4-dynamic-datasource` 4 and `@loopback/sequelize`, still declare LoopBack 7 peers. Without overrides npm stops with `ERESOLVE` or installs a second copy of the LoopBack packages. Add these overrides to the root `package.json` of your application:
+`@sourceloop/core` uses LoopBack 8, but some packages it works with, `loopback4-soft-delete` 13, `@loopback/sequelize` and `@sourceloop/audit-log` 11, still declare LoopBack 7 peers. Without overrides npm stops with `ERESOLVE` or installs a second copy of the LoopBack packages. Add these overrides to the root `package.json` of your application:
 
 ```json
 "overrides": {
@@ -30,7 +30,7 @@ npm install @sourceloop/core
 }
 ```
 
-The last two are needed only if you use `@sourceloop/audit-log` 11 or `@sourceloop/vault` 10, until those packages move to `@sourceloop/core` 22; without them each one gets its own older copy of `@sourceloop/core` and LoopBack 7.
+The last two are needed only if you use `@sourceloop/audit-log` 11 or `@sourceloop/vault` 10, until those packages move to `@sourceloop/core` 22; without them each one gets its own older copy of `@sourceloop/core` and LoopBack 7. The `@sourceloop/vault` line is untested: vault 10 is built against `@sourceloop/core` 20 and is not part of this repository, so check your vault flows before relying on it.
 
 ## Overview
 

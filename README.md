@@ -49,7 +49,7 @@ The easiest way to get started with ARC API is to use its command line interface
 
 ## LoopBack 8 overrides
 
-ARC API runs on LoopBack 8, but some extensions it uses, such as `loopback4-authentication`, `loopback4-soft-delete`, `loopback4-dynamic-datasource` 4 and `@loopback/sequelize`, still declare LoopBack 7 peers. Without overrides npm stops with `ERESOLVE` or installs a second copy of the LoopBack packages. Add these overrides to the root `package.json` of your application (a monorepo scaffolded with `sl scaffold` already has the LoopBack ones):
+ARC API runs on LoopBack 8, but some packages it uses, `loopback4-soft-delete` 13, `@loopback/sequelize` and `@sourceloop/audit-log` 11, still declare LoopBack 7 peers. Without overrides npm stops with `ERESOLVE` or installs a second copy of the LoopBack packages. Add these overrides to the root `package.json` of your application (a monorepo scaffolded with `sl scaffold` already has the LoopBack ones):
 
 ```json
 "overrides": {
@@ -63,7 +63,7 @@ ARC API runs on LoopBack 8, but some extensions it uses, such as `loopback4-auth
 }
 ```
 
-The last two are needed only if you use `@sourceloop/audit-log` 11 or `@sourceloop/vault` 10, until those packages move to `@sourceloop/core` 22; without them each one gets its own older copy of `@sourceloop/core` and LoopBack 7.
+The last two are needed only if you use `@sourceloop/audit-log` 11 or `@sourceloop/vault` 10, until those packages move to `@sourceloop/core` 22; without them each one gets its own older copy of `@sourceloop/core` and LoopBack 7. The `@sourceloop/vault` line is untested: vault 10 is built against `@sourceloop/core` 20 and is not part of this repository, so check your vault flows before relying on it.
 
 A monorepo needs npm 11 or later. npm 10, which ships with Node.js 22, ignores the root `overrides` inside a workspace when a `package-lock.json` already exists, so adding a service or a LoopBack package fails with `ERESOLVE`. A monorepo scaffolded with `sl scaffold` declares this in `devEngines`, so npm 10 stops with `EBADDEVENGINES` instead. On Node.js 22, run `npm install -g npm@11` first, also in Docker images and CI jobs that use Node.js 22. Node.js 24 and 26 ship with npm 11.
 

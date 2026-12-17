@@ -26,7 +26,7 @@
     "module": "commonjs",
     "esModuleInterop": true,
     "moduleResolution": "bundler",
-    "types": ["node", "mocha"],
+    "types": ["node"<% if (project.mocha) { -%>, "mocha"<% } -%>],
     "target": "es2017",
     "sourceMap": true,
     "declaration": true
