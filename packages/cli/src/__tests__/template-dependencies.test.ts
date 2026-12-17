@@ -68,4 +68,17 @@ describe('templateDependencies', () => {
       );
     expect(behind).to.deep.equal([]);
   });
+
+  it('gives generated projects the same Node.js range as the CLI', () => {
+    const range = JSON.parse(
+      fs.readFileSync(path.join(cliRoot, 'package.json'), 'utf8'),
+    ).engines.node;
+    for (const name of ['package.json.ejs', 'package.plain.json.ejs']) {
+      const template = fs.readFileSync(
+        path.join(cliRoot, 'src/generators/project/templates', name),
+        'utf8',
+      );
+      expect(template, name).to.include(`"node": "${range}"`);
+    }
+  });
 });
