@@ -108,9 +108,7 @@ export class UserTenantPrefsController {
   async count(
     @param.where(UserTenantPrefs) where?: Where<UserTenantPrefs>,
   ): Promise<Count> {
-    if (!where) {
-      where = {};
-    }
+    where ??= {};
     where = {
       and: [where ?? {}, {userTenantId: this.currentUser.userTenantId}],
     };
@@ -141,9 +139,7 @@ export class UserTenantPrefsController {
   async find(
     @param.filter(UserTenantPrefs) filter?: Filter<UserTenantPrefs>,
   ): Promise<UserTenantPrefs[]> {
-    if (!filter) {
-      filter = {where: {}};
-    }
+    filter ??= {where: {}};
     filter.where = {
       and: [filter.where ?? {}, {userTenantId: this.currentUser.userTenantId}],
     };

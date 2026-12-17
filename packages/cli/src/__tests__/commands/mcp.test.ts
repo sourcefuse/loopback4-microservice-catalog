@@ -1,4 +1,4 @@
-import {McpServer} from '@modelcontextprotocol/sdk/server/mcp';
+import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {Config} from '@oclif/config';
 import {expect} from 'chai';
 import {stub} from 'sinon';

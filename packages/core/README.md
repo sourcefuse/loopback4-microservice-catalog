@@ -14,6 +14,24 @@
 npm install @sourceloop/core
 ```
 
+### LoopBack 8 overrides
+
+`@sourceloop/core` uses LoopBack 8, but some packages it works with, `loopback4-soft-delete` 13, `@loopback/sequelize` and `@sourceloop/audit-log` 11, still declare LoopBack 7 peers. Without overrides npm stops with `ERESOLVE` or installs a second copy of the LoopBack packages. Add these overrides to the root `package.json` of your application:
+
+```json
+"overrides": {
+  "@loopback/core@>=7 <9": "^8.0.1",
+  "@loopback/repository@>=8 <10": "^9.0.1",
+  "@loopback/rest@>=15 <17": "^16.0.1",
+  "@loopback/boot@>=8 <10": "^9.0.1",
+  "@loopback/context@>=8 <10": "^9.0.1",
+  "@sourceloop/audit-log": {"@sourceloop/core": "^22.0.0"},
+  "@sourceloop/vault": {"@sourceloop/core": "^22.0.0"}
+}
+```
+
+The last two are needed only if you use `@sourceloop/audit-log` 11 or `@sourceloop/vault` 10, until those packages move to `@sourceloop/core` 22; without them each one gets its own older copy of `@sourceloop/core` and LoopBack 7. The `@sourceloop/vault` line is untested: vault 10 is built against `@sourceloop/core` 20 and is not part of this repository, so check your vault flows before relying on it.
+
 ## Overview
 
 `@sourceloop/core` is the [application core](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/) for the `sourceloop`. It contains
@@ -664,9 +682,7 @@ import {
   CasbinResourceModifierFn,
 } from 'loopback4-authorization';
 
-export class CasbinResValModifierProvider
-  implements Provider<CasbinResourceModifierFn>
-{
+export class CasbinResValModifierProvider implements Provider<CasbinResourceModifierFn> {
   constructor(
     @inject.getter(AuthorizationBindings.METADATA)
     private readonly getCasbinMetadata: Getter<AuthorizationMetadata>,
@@ -713,9 +729,7 @@ import {
 } from 'loopback4-authorization';
 import * as path from 'path';
 
-export class CasbinEnforcerConfigProvider
-  implements Provider<CasbinEnforcerConfigGetterFn>
-{
+export class CasbinEnforcerConfigProvider implements Provider<CasbinEnforcerConfigGetterFn> {
   constructor() {}
 
   value(): CasbinEnforcerConfigGetterFn {
