@@ -25,3 +25,9 @@ GHSA-xm6h-2993-3ch9 exp:2027-03-03
 GHSA-9239-v992-p74f exp:2027-03-03
 GHSA-343g-5v7x-x325 exp:2027-03-03
 GHSA-5qxq-cgm8-6j7r exp:2027-03-03
+
+# promzard code injection through context property names. Every promzard version
+# (up to 4.0.0) is affected and there is no fix yet. It comes only from lerna's
+# init-package-json, which lerna uses for `lerna create`; the catalog never calls it
+# and nothing at runtime loads it. Remove once a fixed promzard is published.
+GHSA-fc4x-77cm-c82f exp:2027-03-22
