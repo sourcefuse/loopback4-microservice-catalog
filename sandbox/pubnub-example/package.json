@@ -1,6 +1,6 @@
 {
   "name": "@sourceloop/pubnub-example",
-  "version": "0.11.2",
+  "version": "0.12.0",
   "description": "A pubnub provider example",
   "keywords": [
     "loopback-application",
@@ -60,7 +60,7 @@
     "@loopback/rest": "^16.0.1",
     "@loopback/rest-explorer": "^9.0.1",
     "@loopback/service-proxy": "^9.0.1",
-    "@sourceloop/notification-service": "^20.0.2",
+    "@sourceloop/notification-service": "^21.0.0",
     "ajv": "^8.18.0",
     "ajv-errors": "^3.0.0",
     "db-migrate": "^1.0.0-beta.35",

@@ -1,6 +1,6 @@
 {
   "name": "@sourceloop/feature-toggle-service",
-  "version": "9.1.3",
+  "version": "10.0.0",
   "description": "A service that provides feature toggle functionality.",
   "keywords": [
     "loopback-application",
@@ -69,7 +69,7 @@
     "@loopback/rest": "^16.0.1",
     "@loopback/rest-explorer": "^9.0.1",
     "@loopback/service-proxy": "^9.0.1",
-    "@sourceloop/core": "^21.1.3",
+    "@sourceloop/core": "^22.0.0",
     "@types/proxyquire": "^1.3.31",
     "dotenv": "^16.6.1",
     "dotenv-extended": "^2.9.0",

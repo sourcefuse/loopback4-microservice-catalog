@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## <small>0.9.5 (2026-12-22)</small>
+
+* fix(deps): key minimatch overrides to vulnerable versions and bump fast-xml-parser (#2669) ([4a7e8c4](https://github.com/sourcefuse/loopback4-microservice-catalog/commit/4a7e8c4)), closes [#2669](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2669) [#2668](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2668)
+* fix(deps): resolve npm audit failures from new tar, glob and unzipper advisories (#2674) ([759848f](https://github.com/sourcefuse/loopback4-microservice-catalog/commit/759848f)), closes [#2674](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2674) [#2673](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2673) [#2673](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2673) [#2673](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2673)
+* fix(deps): resolve trivy and npm audit failures from new cves (#2665) ([2f67405](https://github.com/sourcefuse/loopback4-microservice-catalog/commit/2f67405)), closes [#2665](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2665) [#2664](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2664) [#2664](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2664)
+
+
+
+
+
 ## <small>0.9.4 (2026-11-19)</small>
 
 * fix(deps): bump basic-ftp and hono to patched versions (#2653) ([1ce4343](https://github.com/sourcefuse/loopback4-microservice-catalog/commit/1ce4343)), closes [#2653](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2653) [#2652](https://github.com/sourcefuse/loopback4-microservice-catalog/issues/2652)
