@@ -5,6 +5,7 @@
 import {SearchQueryBuilder} from '../../classes';
 import {SearchQuery} from '../../models';
 import {DataObject} from '@loopback/repository';
+import type {expect as testlabExpect} from '@loopback/testlab';
 import {SearchableModelsList} from '../../types';
 import {TestSearchModel} from '../fixtures';
 import {BuilderTest} from './types';
@@ -17,7 +18,7 @@ export function buildTestsRunner(
   tests: Array<BuilderTest>,
   match: string,
   matchOutput: string[],
-  expect: Internal,
+  expect: typeof testlabExpect,
   models: SearchableModelsList<TestSearchModel>,
 ) {
   return () => {

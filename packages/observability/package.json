@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "engines": {
-    "node": "22 || 24"
+    "node": "22 || 24 || 26"
   },
   "files": [
     "README.md",
@@ -39,8 +39,8 @@
   "author": "Sourcefuse",
   "license": "MIT",
   "dependencies": {
-    "@loopback/core": "^7.0.3",
-    "@loopback/rest": "^15.0.4",
+    "@loopback/core": "^8.0.1",
+    "@loopback/rest": "^16.0.1",
     "@opentelemetry/api": "^1.9.0",
     "@opentelemetry/exporter-trace-otlp-grpc": "^0.222.0",
     "@opentelemetry/exporter-trace-otlp-http": "^0.222.0",
@@ -83,7 +83,7 @@
     }
   },
   "devDependencies": {
-    "@loopback/eslint-config": "16.0.1",
+    "@loopback/eslint-config": "^17.0.0",
     "@opentelemetry/instrumentation-express": "^0.62.0",
     "@opentelemetry/instrumentation-http": "^0.214.0",
     "@opentelemetry/instrumentation-kafkajs": "^0.23.0",
@@ -92,10 +92,10 @@
     "@opentelemetry/instrumentation-pg": "^0.73.0",
     "@opentelemetry/instrumentation-redis": "^0.62.0",
     "@types/mocha": "^10.0.10",
-    "@types/node": "20.19.37",
+    "@types/node": "^22.19.0",
     "eslint": "8.57.1",
     "mocha": "11.7.5",
-    "typescript": "5.9.3"
+    "typescript": "npm:@typescript/typescript6@~6.0.2"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",

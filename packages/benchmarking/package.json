@@ -23,7 +23,7 @@
     "./package.json": "./package.json"
   },
   "engines": {
-    "node": ">=22.18.0 <23 || 24"
+    "node": ">=22.18.0 <23 || 24 || 26"
   },
   "files": [
     "README.md",
@@ -68,15 +68,15 @@
   },
   "devDependencies": {
     "@istanbuljs/nyc-config-typescript": "^1.0.2",
-    "@loopback/build": "^12.0.11",
-    "@loopback/eslint-config": "^16.0.1",
-    "@loopback/testlab": "^8.0.11",
+    "@loopback/build": "^13.0.1",
+    "@loopback/eslint-config": "^17.0.0",
+    "@loopback/testlab": "^9.0.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "^24.19.0",
     "eslint": "^8.57.1",
     "mocha": "^11.7.5",
     "source-map-support": "^0.5.21",
-    "typescript": "^5.9.3"
+    "typescript": "npm:@typescript/typescript6@~6.0.2"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",

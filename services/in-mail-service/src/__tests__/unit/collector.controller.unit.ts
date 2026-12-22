@@ -66,9 +66,9 @@ describe('collectorcontroller(unit) as', () => {
         sampleThreadId,
         filter,
       );
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('messageCount').which.is.a
-        .Number;
+      expect(controllerResult)
+        .to.have.a.property('messageCount')
+        .which.is.a.Number();
       expect(controllerResult).to.be.Object();
     });
     it('throws an error if there is no group', async () => {
@@ -95,8 +95,7 @@ describe('collectorcontroller(unit) as', () => {
         sampleMessageId,
         filter,
       );
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('item').which.is.a.Object;
+      expect(controllerResult).to.have.a.property('item').which.is.an.Object();
       expect(controllerResult).to.be.Object();
     });
     it('throws an error if there is no group', async () => {
@@ -130,8 +129,7 @@ describe('collectorcontroller(unit) as', () => {
         filterThread,
         filterGroup,
       );
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('items').which.is.a.Object;
+      expect(controllerResult).to.have.a.property('items').which.is.an.Object();
       expect(controllerResult).to.be.Object();
     });
   });
@@ -161,8 +159,7 @@ describe('collectorcontroller(unit) as', () => {
         filterMessage,
         filterGroup,
       );
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('items').which.is.a.Object;
+      expect(controllerResult).to.have.a.property('items').which.is.an.Object();
       expect(controllerResult).to.be.Object();
     });
   });

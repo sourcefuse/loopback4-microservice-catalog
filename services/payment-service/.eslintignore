@@ -3,3 +3,4 @@ dist/
 coverage/
 migrations/
 .eslintrc.js
+migration.js

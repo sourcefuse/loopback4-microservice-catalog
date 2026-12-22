@@ -80,7 +80,7 @@ export class RedisStoreStrategy implements ICacheStore {
       // sonarignore:start
       try {
         value = JSON.parse(value);
-      } catch (e) {
+      } catch {
         // do nothing
       }
       // sonarignore:end
@@ -96,7 +96,7 @@ export class RedisStoreStrategy implements ICacheStore {
         // sonarignore:start
         try {
           decoded = JSON.parse(decoded);
-        } catch (e) {
+        } catch {
           // do nothing
         }
         // sonarignore:end

@@ -9,7 +9,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "engines": {
-    "node": "22 || 24"
+    "node": "22 || 24 || 26"
   },
   "scripts": {
     "apidocs": "npx widdershins --language_tabs 'javascript:JavaScript:request' 'javascript--nodejs:Node.JS' --summary openapi.json -o openapi.md",
@@ -62,10 +62,10 @@
     "!*/__tests__"
   ],
   "dependencies": {
-    "@loopback/core": "^7.0.11",
-    "@loopback/openapi-v3": "^11.0.12",
-    "@loopback/repository": "^8.0.11",
-    "@loopback/rest": "^15.0.12",
+    "@loopback/core": "^8.0.1",
+    "@loopback/openapi-v3": "^12.0.1",
+    "@loopback/repository": "^9.0.1",
+    "@loopback/rest": "^16.0.1",
     "@sourceloop/core": "^21.1.3",
     "aws-sdk": "^2.1693.0",
     "crypto-js": "^4.2.0",
@@ -80,17 +80,17 @@
     "validator": "^13.15.35"
   },
   "devDependencies": {
-    "@loopback/build": "^12.0.11",
-    "@loopback/eslint-config": "^16.0.1",
-    "@loopback/testlab": "^8.0.11",
+    "@loopback/build": "^13.0.1",
+    "@loopback/eslint-config": "^17.0.0",
+    "@loopback/testlab": "^9.0.1",
     "@types/crypto-js": "^4.2.2",
-    "@types/node": "^20.19.39",
+    "@types/node": "^22.19.0",
     "@types/uuid": "^10.0.0",
     "db-migrate": "^1.0.0-beta.35",
     "db-migrate-pg": "^1.5.2",
     "eslint": "^8.57.1",
     "source-map-support": "^0.5.21",
-    "typescript": "^5.9.3"
+    "typescript": "npm:@typescript/typescript6@~6.0.2"
   },
   "overrides": {
     "widdershins": {

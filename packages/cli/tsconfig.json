@@ -4,6 +4,7 @@
     "declaration": true,
     "importHelpers": true,
     "module": "commonjs",
+    "moduleResolution": "bundler",
     "outDir": "lib",
     "rootDir": "src",
     "strict": true,
@@ -14,6 +15,7 @@
       "./node_modules/@types",
       "src/types"
     ],
+    "types": ["node", "mocha"],
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "experimentalDecorators": true
