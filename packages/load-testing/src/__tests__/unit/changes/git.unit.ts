@@ -13,6 +13,21 @@ import {envWithoutGit, isolateFromRepoGitEnv} from '../../helpers';
 describe('changesSince', () => {
   isolateFromRepoGitEnv();
   let repo: string;
+  // git sets these for hooks (e.g. a relative GIT_INDEX_FILE in pre-commit);
+  // they would point the test repositories at the outer repository
+  let gitEnv: NodeJS.ProcessEnv;
+
+  before(() => {
+    gitEnv = {};
+    for (const key of Object.keys(process.env)) {
+      if (key.startsWith('GIT_')) {
+        gitEnv[key] = process.env[key];
+        delete process.env[key];
+      }
+    }
+  });
+
+  after(() => Object.assign(process.env, gitEnv));
 
   const git = (...args: string[]) =>
     execFileSync('git', args, {cwd: repo, stdio: 'pipe'});
