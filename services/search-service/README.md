@@ -52,6 +52,22 @@ npm i @sourceloop/search-service
   });
   ```
 
+- (PostgreSQL only) Optionally set `tokenJoinOperator` in the config to control how the words of a search are combined in the generated `tsquery`:
+
+  | Value             | Behaviour                                                                                     |
+  | ----------------- | --------------------------------------------------------------------------------------------- |
+  | `'<->'` (default) | words must be adjacent and in order, e.g. `Project ABC-123` matches `Project ABC-123 (Test)`. |
+  | `'&'`             | all words must be present in any order or position, e.g. `Project Test` also matches.         |
+  | `'<N>'`           | words must be in order, exactly `N` positions apart, e.g. `'<2>'`. `N` can be 0 to 16384.     |
+
+  An invalid value stops the application at startup.
+
+  Characters PostgreSQL keeps inside a token (`.`, `,`, `-`, `/`, `@`, `_`) are kept in the search terms. A term containing them matches either as typed or as its parts in order, so `Alpha/Beta` finds both `Alpha/Beta Project` and `Alpha Beta Project`, and `john.doe@example.com` finds both the email and `john doe example com` (the generated query is `(Alpha/Beta:*|Alpha:*<->Beta:*)`). Other symbols are ignored. The parts of a hyphenated word always stay joined with `<->`, even when `tokenJoinOperator` is `'&'`.
+
+  Hyphenated words ending in stop words, such as `Follow-up`, `Sign-in` or `Add-on`, are joined to the next word with a wider operator (`Follow-up:*<2>Meeting:*`), because PostgreSQL drops the stop word but keeps its position in the text. This doesn't apply to terms PostgreSQL keeps as one token, such as the version string `v2.0-up`.
+
+  The stop-word handling assumes PostgreSQL's `english` text search configuration (the usual `default_text_search_config`), since the generated SQL calls `to_tsvector` and `to_tsquery` without naming a configuration. With `simple` it does no harm. With another language, terms that contain that language's stop words may not match.
+
 - Add the `SearchService` to your Loopback4 Application (in `application.ts`)
 
   ```typescript

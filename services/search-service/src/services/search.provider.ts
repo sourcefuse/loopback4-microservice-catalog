@@ -41,6 +41,7 @@ export class SearchProvider<T extends Model> implements Provider<
           queryBuilder = new this.psqlBuilder<T>(
             search,
             this.datasource.settings.schema,
+            {tokenJoinOperator: this.config.tokenJoinOperator},
           );
           break;
         case CONNECTORS.MYSQL:
