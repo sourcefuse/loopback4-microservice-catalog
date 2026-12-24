@@ -378,7 +378,9 @@ describe('POST /audit-logs/archive', () => {
         expect(Math.max(...files.map(f => f.length))).to.be.belowOrEqual(
           batchSize,
         );
-        expect(files.flat().sort()).to.deepEqual(ids);
+        expect(files.flat().sort((a, b) => a.localeCompare(b))).to.deepEqual(
+          ids,
+        );
         expect(result.numberOfEntriesArchived).to.equal(ids.length);
         expect(result.keys).to.have.length(files.length);
         expect(result.key).to.equal('file-1');
@@ -404,7 +406,9 @@ describe('POST /audit-logs/archive', () => {
 
         failAt.file = -1;
         await auditLogController.archive(bulkFilter(deleted));
-        expect(files.flat().sort()).to.deepEqual(ids);
+        expect(files.flat().sort((a, b) => a.localeCompare(b))).to.deepEqual(
+          ids,
+        );
       });
     }
   });
