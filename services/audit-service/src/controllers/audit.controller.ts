@@ -34,6 +34,7 @@ import {OperationKey} from '../enums/operation-key.enum';
 import {PermissionKey} from '../enums/permission-key.enum';
 import {
   AuditLogExportServiceBindings,
+  AuditServiceBindings,
   ColumnBuilderServiceBindings,
   ExportToCsvServiceBindings,
 } from '../keys';
@@ -51,9 +52,13 @@ import {
   ColumnBuilderFn,
   ExportResponse,
   ExportToCsvFn,
+  IAuditServiceConfig,
 } from '../types';
 import {constructWhere} from '../utils/construct-where';
 const basePath = '/audit-logs';
+const DEFAULT_ARCHIVE_BATCH_SIZE = 1000;
+// keeps the IN (...) lists well below database parameter limits
+const MAX_ARCHIVE_BATCH_SIZE = 10000;
 
 export class AuditController {
   constructor(
@@ -75,6 +80,8 @@ export class AuditController {
     private readonly currentUser: IAuthUserWithPermissions,
     @inject(TenantUtilitiesBindings.Config, {optional: true})
     private readonly config?: ITenantUtilitiesConfig,
+    @inject(AuditServiceBindings.Config, {optional: true})
+    private readonly auditConfig?: IAuditServiceConfig,
   ) {}
 
   @authenticate(STRATEGY.BEARER)
@@ -250,7 +257,8 @@ export class AuditController {
           properties: {
             message: {type: 'string'},
             numberOfEntriesArchived: {type: 'number'},
-            file: {type: 'string'},
+            key: {type: 'string'},
+            keys: {type: 'array', items: {type: 'string'}},
           },
         },
       },
@@ -270,82 +278,116 @@ export class AuditController {
     customFilter: CustomFilter,
   ): Promise<ArchiveOutput> {
     const where = await constructWhere(customFilter);
-    let selectedAuditLogs = await this.auditLogRepository.find({
-      where: where,
-    });
-    if (!selectedAuditLogs.length) {
-      return {
-        message: `No entry selected`,
-        numberOfEntriesArchived: 0,
-        key: '',
-      };
+    const output: ArchiveOutput = {
+      message: 'Entries archived successfully',
+      numberOfEntriesArchived: 0,
+      key: '',
+      keys: [],
+    };
+
+    /* The logs are archived in batches, so the memory used does not depend on
+    how many logs match the filter */
+    for await (const logs of this._findInBatches(where)) {
+      if (customFilter.deleted === true) {
+        await this._archiveWithEntityHistory(logs, customFilter, output);
+      } else {
+        await this._archiveBatch(logs, customFilter, output);
+      }
     }
 
-    /*If deleted is true then previous logs for that
-    particular entityId shall also be deleted*/
-    const selectedAuditLogsOld = selectedAuditLogs;
-    if (customFilter.deleted === true) {
-      for (const selectedAuditLog of selectedAuditLogsOld) {
-        const noDuplicateCondition: Where = {
-          and: [
-            {entityId: selectedAuditLog.entityId},
-            {id: {neq: selectedAuditLog.id}},
-          ],
-        };
-        selectedAuditLogs = selectedAuditLogs.concat(
-          await this.auditLogRepository.find({where: noDuplicateCondition}),
-        );
+    if (!output.numberOfEntriesArchived) {
+      output.message = 'No entry selected';
+    }
+    return output;
+  }
+
+  /**
+   * Yields the matching logs in pages ordered by id. Each page starts after the
+   * last id of the previous one, so it is safe to delete the logs of a page
+   * before asking for the next.
+   */
+  private async *_findInBatches(
+    where: Where<AuditLog>,
+  ): AsyncGenerator<AuditLog[]> {
+    const limit = this._archiveBatchSize();
+    let logs = await this.auditLogRepository.find({
+      where,
+      order: ['id ASC'],
+      limit,
+    });
+    while (logs.length) {
+      const lastId = logs[logs.length - 1].id;
+      const isLastPage = logs.length < limit;
+      yield logs;
+      if (isLastPage) return;
+      logs = await this.auditLogRepository.find({
+        where: {and: [where, {id: {gt: lastId}}]} as Where<AuditLog>,
+        order: ['id ASC'],
+        limit,
+      });
+    }
+  }
+
+  /**
+   * Archives the selected logs together with all the other logs of the same
+   * entities. The selected logs go last: if the archive fails midway they are
+   * still in the database, so the next run finds the same entities again.
+   */
+  private async _archiveWithEntityHistory(
+    selectedLogs: AuditLog[],
+    customFilter: CustomFilter,
+    output: ArchiveOutput,
+  ): Promise<void> {
+    const history = this._findInBatches({
+      and: [
+        {entityId: {inq: [...new Set(selectedLogs.map(log => log.entityId))]}},
+        {id: {nin: selectedLogs.map(log => log.id)}},
+      ],
+    } as Where<AuditLog>);
+
+    let lastBatch = selectedLogs;
+    for await (const logs of history) {
+      if (logs.length + selectedLogs.length <= this._archiveBatchSize()) {
+        // only the last page can be this small, keep it in the same file
+        lastBatch = selectedLogs.concat(logs);
+      } else {
+        await this._archiveBatch(logs, customFilter, output);
       }
     }
-    /*There is a chance that during the above for loop, duplicate entries might have been
-    concatenated in the selectedAuditLogs array.Therefore filter the array to keep only
-    unique rows based on the 'id' column.
-    Example
-    id  entityId     after
-    1     a        deleted:true
-    2     a        deleted:false
-    3     a           null
-    Now if in our filter deleted is true then initially selectedAuditLogs will have
-    id->1,3 . Now the for loop will run for id->1 and it will concatenate id->2,3.
-    Then the for loop will run for id->3 and it will concatenate id->1,2. Now eventually
-    selectedAuditLogs will have duplicate entries for id->1,2,3 which is why we are filtering
-    selectedAuditLogs keeping 'id' unique
-    */
-    const uniqueIds = new Set<string>();
-    selectedAuditLogs = selectedAuditLogs.filter(log => {
-      if (log.id && !uniqueIds.has(log.id)) {
-        uniqueIds.add(log.id);
-        return true;
-      }
-      return false;
-    });
-    const uploadKey = await this.exportToCsv(selectedAuditLogs);
+    await this._archiveBatch(lastBatch, customFilter, output);
+  }
+
+  /**
+   * Uploads one batch, records its file and then deletes exactly the logs that
+   * were uploaded, so logs added in the meantime are never lost.
+   */
+  private async _archiveBatch(
+    logs: AuditLog[],
+    customFilter: CustomFilter,
+    output: ArchiveOutput,
+  ): Promise<void> {
+    const uploadKey = await this.exportToCsv(logs);
     /* Creating a mapping log to store the filename and filterused during the archival process*/
     const mappingLog = new MappingLog();
     mappingLog.filterUsed = customFilter;
     mappingLog.fileName = uploadKey;
     await this.mappingLogRepository.create(mappingLog);
-    /* After successful uploading of csv file and creation of mapping logs we need
-    to delete the selected logs from the primary databse */
-    await this.auditLogRepository.deleteAll(where);
-    if (customFilter.deleted === true) {
-      for (const selectedAuditLog of selectedAuditLogsOld) {
-        const deleteCondition: Where = {
-          and: [
-            {entityId: selectedAuditLog.entityId},
-            {id: {neq: selectedAuditLog.id}},
-          ],
-        };
-        await this.auditLogRepository.deleteAll(deleteCondition);
-      }
-    }
+    await this.auditLogRepository.deleteAll({
+      id: {inq: logs.map(log => log.id!)},
+    });
 
-    return {
-      message: 'Entries archived successfully',
-      numberOfEntriesArchived: selectedAuditLogs.length,
-      key: uploadKey,
-    };
+    output.numberOfEntriesArchived += logs.length;
+    output.key = output.key || uploadKey;
+    output.keys?.push(uploadKey);
   }
+
+  private _archiveBatchSize(): number {
+    const size = this.auditConfig?.archiveBatchSize;
+    return size && Number.isInteger(size) && size > 0
+      ? Math.min(size, MAX_ARCHIVE_BATCH_SIZE)
+      : DEFAULT_ARCHIVE_BATCH_SIZE;
+  }
+
   @authenticate(STRATEGY.BEARER)
   @authorize({
     permissions: [PermissionKey.ExportLogs, PermissionKey.ExportAuditNum],
