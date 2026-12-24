@@ -152,7 +152,10 @@ fetch('/audit-logs/archive',
 {
   "message": "string",
   "numberOfEntriesArchived": 0,
-  "file": "string"
+  "key": "string",
+  "keys": [
+    "string"
+  ]
 }
 ```
 
@@ -170,7 +173,8 @@ Status Code **200**
 |---|---|---|---|---|
 |» message|string|false|none|none|
 |» numberOfEntriesArchived|number|false|none|none|
-|» file|string|false|none|none|
+|» key|string|false|none|none|
+|» keys|[string]|false|none|none|
 
 <aside class="warning">
 To perform this operation, you must be authenticated by means of one of the following methods:

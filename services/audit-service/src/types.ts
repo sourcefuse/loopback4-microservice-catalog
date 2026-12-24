@@ -8,7 +8,11 @@ import {AuditLog} from './models';
 
 // sonarignore:start
 export interface IAuditServiceConfig extends IServiceConfig {
-  //do nothing
+  /**
+   * Number of logs read, uploaded and deleted at a time while archiving.
+   * Defaults to 1000, capped at 10000. Lower it if single logs are very large.
+   */
+  archiveBatchSize?: number;
 }
 
 export type QuerySelectedFilesFn = (
@@ -24,7 +28,10 @@ export type ColumnBuilderFn = (auditLogs: AuditLog[]) => Promise<AnyObject[]>;
 export interface ArchiveOutput {
   message: string;
   numberOfEntriesArchived: number;
+  /** First archived file */
   key: string;
+  /** All archived files, one per batch */
+  keys?: string[];
 }
 export interface ExportResponse {
   jobId?: string;

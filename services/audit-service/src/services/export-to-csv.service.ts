@@ -2,6 +2,7 @@ import {PutObjectCommand, S3} from '@aws-sdk/client-s3';
 import {BindingScope, Provider, inject, injectable} from '@loopback/core';
 import {EntityCrudRepository, repository} from '@loopback/repository';
 import {HttpErrors} from '@loopback/rest';
+import {randomUUID} from 'node:crypto';
 import {AWSS3Bindings, AwsS3Config} from '../keys';
 import {AuditLog} from '../models';
 import {AuditLogRepository} from '../repositories';
@@ -56,7 +57,7 @@ export class ExportToCsvProvider implements Provider<ExportToCsvFn> {
     const csvString = csvRows.join('\n');
     const timestamp = new Date().toISOString();
     //Example: PATH_TO_UPLOAD_FILES='/uploads'
-    const fileName = `${process.env?.PATH_TO_UPLOAD_FILES}/audit_logs_${timestamp}.csv`;
+    const fileName = `${process.env?.PATH_TO_UPLOAD_FILES}/audit_logs_${timestamp}_${randomUUID()}.csv`;
 
     const s3Config: AwsS3Config = {
       credentials: {
@@ -80,6 +81,8 @@ export class ExportToCsvProvider implements Provider<ExportToCsvFn> {
       return params.Key;
     } catch (error) {
       throw new HttpErrors.UnprocessableEntity(error.message);
+    } finally {
+      s3Client.destroy();
     }
   }
 }

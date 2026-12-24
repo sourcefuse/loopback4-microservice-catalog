@@ -9,7 +9,12 @@ import {
   MappingLogRepository,
 } from '../../repositories/index';
 import {JobProcessingService, QuerySelectedFilesProvider} from '../../services';
-import {AuditLogExportFn, ExportHandlerFn, ExportToCsvFn} from '../../types';
+import {
+  AuditLogExportFn,
+  ExportHandlerFn,
+  ExportToCsvFn,
+  IAuditServiceConfig,
+} from '../../types';
 import {connector} from '../fixtures/datasources/db.datasource';
 import {DummyAuditServiceApplication} from '../fixtures/dummy-application';
 import {ColumnBuilderProvider} from '../fixtures/providers/column-builder.service';
@@ -62,7 +67,10 @@ export async function getTestDBRepositories(app: DummyAuditServiceApplication) {
   return {auditLogRepository, mappingLogRepository, jobRepository};
 }
 
-export function getTestAuditController(app: DummyAuditServiceApplication) {
+export function getTestAuditController(
+  app: DummyAuditServiceApplication,
+  auditConfig?: IAuditServiceConfig,
+) {
   let auditLogExportParam: AnyObject[];
   function getAuditLogExportParameter() {
     return auditLogExportParam;
@@ -84,6 +92,8 @@ export function getTestAuditController(app: DummyAuditServiceApplication) {
     auditLogExport,
     columnBuilderProvider.value(),
     testUser,
+    undefined,
+    auditConfig,
   );
   return {
     auditLogController,

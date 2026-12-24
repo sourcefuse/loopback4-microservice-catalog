@@ -310,11 +310,22 @@ You'll get a similar response like this after requesting the archival:
 {
   "message": "Entries archived successfully",
   "numberOfEntriesArchived": 1,
-  "key": "audit_logs_2023-06-09T05:44:24.780Z.csv"
+  "key": "audit_logs_2023-06-09T05:44:24.780Z_0b9f6c1e-8a53-4f0e-9d43-2f1c7a1b6e55.csv",
+  "keys": [
+    "audit_logs_2023-06-09T05:44:24.780Z_0b9f6c1e-8a53-4f0e-9d43-2f1c7a1b6e55.csv"
+  ]
 }
 ```
 
 Here `key` repesents the [AWS S3 object key](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#BasicsKeys) of the file which contains the archived logs.
+
+Logs are archived in batches of 1000, so the memory used does not grow with the number of matching logs. Each batch is uploaded as its own file: `keys` lists all of them and `key` is the first one. If a batch fails, the batches before it stay archived and calling the endpoint again continues with the remaining logs. The batch size can be changed (up to 10000), for example lowered when single logs are very large:
+
+```ts
+this.bind(AuditServiceBindings.Config).to({
+  archiveBatchSize: 500,
+});
+```
 
 #### Archive audit logs
 
