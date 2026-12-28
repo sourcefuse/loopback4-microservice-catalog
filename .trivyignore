@@ -25,3 +25,8 @@ CVE-2026-140252 exp:2027-03-03
 CVE-2026-140229 exp:2027-03-03
 CVE-2026-140118 exp:2027-03-03
 CVE-2026-140119 exp:2027-03-03
+
+# domutils, only from artillery through cheerio, which breaks with the fixed domutils 4.
+# See .auditignore.
+CVE-2026-145164 exp:2027-03-28
+CVE-2026-145165 exp:2027-03-28

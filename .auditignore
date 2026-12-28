@@ -31,3 +31,18 @@ GHSA-5qxq-cgm8-6j7r exp:2027-03-03
 # init-package-json, which lerna uses for `lerna create`; the catalog never calls it
 # and nothing at runtime loads it. Remove once a fixed promzard is published.
 GHSA-fc4x-77cm-c82f exp:2027-03-22
+
+# domutils, css-what and csv-parse 4 denial of service and parsing advisories. They
+# come only from artillery (a dependency of load-testing), mostly through cheerio
+# 1.2.0, the latest release. The fixed domutils 4 and css-what 8 break cheerio, so
+# they can not be overridden. Remove once artillery or cheerio support the fixed versions.
+GHSA-42h4-gpjh-8xhf exp:2027-03-28
+GHSA-67qx-9g9r-35qr exp:2027-03-28
+GHSA-qx47-vpjg-465w exp:2027-03-28
+GHSA-f3vc-4w2g-4762 exp:2027-03-28
+GHSA-5pwf-qwq7-cwxj exp:2027-03-28
+GHSA-pvqx-4ghw-x6gp exp:2027-03-28
+GHSA-4x64-245j-54h4 exp:2027-03-28
+GHSA-2xp8-p559-r942 exp:2027-03-28
+GHSA-9j36-46c5-8qff exp:2027-03-28
+GHSA-8cw4-87c7-c6xx exp:2027-03-28
