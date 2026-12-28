@@ -34,7 +34,11 @@ import {
   AuthorizationComponent,
 } from 'loopback4-authorization';
 import {isSearchableModel, SearchControllerConfig} from '.';
-import {MySqlQueryBuilder, PsqlQueryBuilder} from './classes';
+import {
+  isValidTokenJoinOperator,
+  MySqlQueryBuilder,
+  PsqlQueryBuilder,
+} from './classes';
 import {DEFAULT_COLUMNS, Errors, THREE, TWO} from './const';
 import {defineSearchController} from './controllers';
 import {SearchControllerCtor} from './controllers/types';
@@ -58,9 +62,15 @@ export class SearchServiceComponent<T extends Model> implements Component {
     @inject(SearchServiceBindings.Config)
     private readonly config: SearchServiceConfig<T>,
   ) {
-    this.bindings = [];
-    this.providers = {};
-    this.models = [SearchQuery];
+    // fail at startup rather than on every search
+    if (
+      this.config.tokenJoinOperator !== undefined &&
+      !isValidTokenJoinOperator(this.config.tokenJoinOperator)
+    ) {
+      throw new Error(
+        `${Errors.INVALID_TOKEN_JOIN_OPERATOR}, got '${this.config.tokenJoinOperator}'`,
+      );
+    }
 
     if (!this.config.doNotMountCoreComponent) {
       // Mount core component
@@ -180,7 +190,7 @@ export class SearchServiceComponent<T extends Model> implements Component {
    * An optional list of Model classes to bind for dependency injection
    * via `app.model()` API.
    */
-  models?: Class<Model>[];
+  models?: Class<Model>[] = [SearchQuery];
 
   /**
    * An array of controller classes
