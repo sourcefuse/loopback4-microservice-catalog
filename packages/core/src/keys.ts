@@ -2,6 +2,7 @@
 //
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
+/// <reference types="i18n" preserve="true" />
 import {BindingKey} from '@loopback/core';
 import {ExpressRequestHandler} from '@loopback/rest';
 import {SetupDatasourceFn} from 'loopback4-dynamic-datasource';

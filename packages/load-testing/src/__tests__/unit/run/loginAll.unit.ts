@@ -32,7 +32,7 @@ describe('loginAll', () => {
         const user = sent.username ?? sent.code?.replace('k-', '') ?? '';
         calls.push(`${req.url} ${user}`);
         const next = queue[`${req.url} ${user}`]?.shift();
-        if (next && next.status === 429) {
+        if (next?.status === 429) {
           res
             .writeHead(
               429,

@@ -14,6 +14,7 @@
 
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
+    "strict": false,
     "noImplicitAny": true,
     "strictNullChecks": true,
     "resolveJsonModule": true,
@@ -24,7 +25,8 @@
     "lib": ["es2018", "esnext.asynciterable"],
     "module": "commonjs",
     "esModuleInterop": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
+    "types": ["node"<% if (project.mocha) { -%>, "mocha"<% } -%>],
     "target": "es2017",
     "sourceMap": true,
     "declaration": true

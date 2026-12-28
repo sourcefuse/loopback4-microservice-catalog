@@ -1,8 +1,7 @@
 import {ILogger} from '@sourceloop/core';
-import {LogMessage} from '@sourceloop/core/dist/components/logger-extension/types';
 
 export class Logger implements ILogger {
-  log(info: LogMessage): void {
+  log(info: Parameters<ILogger['log']>[0]): void {
     // Implement the log method
     // ...
   }

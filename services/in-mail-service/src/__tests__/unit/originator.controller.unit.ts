@@ -65,8 +65,7 @@ describe('originatorcontroller(unit) as', () => {
       const mailStub = messageRepository.stubs.createRelational;
       mailStub.resolves(message);
       const controllerResult = await controller.composeMail(getSampleMailData);
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('id').which.is.a.String;
+      expect(controllerResult).to.have.a.property('id').which.is.a.String();
       sinon.assert.calledOnce(threadCreate);
       sinon.assert.calledOnce(transaction);
       sinon.assert.calledOnce(mailStub);
@@ -229,8 +228,7 @@ describe('originatorcontroller(unit) as', () => {
         },
         messageIds,
       );
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('items').which.is.an.Array;
+      expect(controllerResult).to.have.a.property('items').which.is.an.Array();
       sinon.assert.calledOnce(groupFind);
       sinon.assert.calledOnce(groupUpdate);
     });
@@ -250,8 +248,7 @@ describe('originatorcontroller(unit) as', () => {
         },
         messageIds,
       );
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('items').which.is.an.Array;
+      expect(controllerResult).to.have.a.property('items').which.is.an.Array();
       sinon.assert.calledOnce(groupFind);
       sinon.assert.calledOnce(groupUpdate);
     });
@@ -342,8 +339,7 @@ describe('originatorcontroller(unit) as', () => {
       const groupUpdate = groupRepository.stubs.update;
       groupUpdate.resolves();
       const controllerResult = await controller.restore({}, messageIds);
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).has.property('item').which.is.a.Object;
+      expect(controllerResult).has.property('item').which.is.an.Object();
       sinon.assert.calledOnce(groupFind);
       sinon.assert.calledOnce(groupUpdate);
     });
@@ -381,8 +377,7 @@ describe('originatorcontroller(unit) as', () => {
       const controllerResult = await controller.sendDraft(sampleMessageId, {
         extId: sampleExtId,
       });
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('id').which.is.a.String;
+      expect(controllerResult).to.have.a.property('id').which.is.a.String();
       sinon.assert.calledOnce(messageUpdateStub);
       sinon.assert.calledOnce(groupFindStub);
       sinon.assert.calledOnce(messageUpdateStub);
@@ -403,8 +398,7 @@ describe('originatorcontroller(unit) as', () => {
       const controllerResult = await controller.sendDraft(sampleMessageId, {
         extId: sampleExtId,
       });
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('id').which.is.a.String;
+      expect(controllerResult).to.have.a.property('id').which.is.a.String();
     });
     it('Throws an Error if a message is not found', async () => {
       setUpStub();
@@ -449,8 +443,9 @@ describe('originatorcontroller(unit) as', () => {
         sampleMarkMail,
         sampleIdArray,
       );
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('success').which.is.a.Boolean;
+      expect(controllerResult)
+        .to.have.a.property('success')
+        .which.is.a.Boolean();
     });
     it('Sends true for unread category', async () => {
       setUpStub();
@@ -466,8 +461,9 @@ describe('originatorcontroller(unit) as', () => {
         'unread',
         sampleIdArray,
       );
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('success').which.is.a.Boolean;
+      expect(controllerResult)
+        .to.have.a.property('success')
+        .which.is.a.Boolean();
     });
     it('Sends true for important category', async () => {
       setUpStub();
@@ -483,8 +479,9 @@ describe('originatorcontroller(unit) as', () => {
         'important',
         sampleIdArray,
       );
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('success').which.is.a.Boolean;
+      expect(controllerResult)
+        .to.have.a.property('success')
+        .which.is.a.Boolean();
     });
     it('Sends true for not-important category', async () => {
       setUpStub();
@@ -500,8 +497,9 @@ describe('originatorcontroller(unit) as', () => {
         'not-important',
         sampleIdArray,
       );
-      // eslint-disable-next-line no-unused-expressions
-      expect(controllerResult).to.have.a.property('success').which.is.a.Boolean;
+      expect(controllerResult)
+        .to.have.a.property('success')
+        .which.is.a.Boolean();
     });
     it('Throws an Error if a category is not found', async () => {
       setUpStub();

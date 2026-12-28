@@ -2,6 +2,7 @@
 //
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
+/// <reference types="i18n" preserve="true" />
 
 import CryptoJS from 'crypto-js';
 import {IncomingMessage, ServerResponse} from 'node:http';

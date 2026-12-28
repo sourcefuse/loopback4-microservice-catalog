@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {USER, usersFileOf, runMain} from '../helpers';
+import {USER, isolateFromRepoGitEnv, usersFileOf, runMain} from '../helpers';
 
 type Env = Record<string, string | undefined>;
 
@@ -23,6 +23,7 @@ const FAKE_ENGINE = `engine: {
 }`;
 
 describe('main --since', () => {
+  isolateFromRepoGitEnv();
   const usersFile = usersFileOf([USER]);
   const builder = JSON.stringify(require.resolve('../../scenario/builder'));
   /** A login that cannot work: a run that logs in fails. */

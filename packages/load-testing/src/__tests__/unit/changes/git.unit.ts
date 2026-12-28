@@ -8,8 +8,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {changesSince} from '../../../changes/git';
+import {envWithoutGit, isolateFromRepoGitEnv} from '../../helpers';
 
 describe('changesSince', () => {
+  isolateFromRepoGitEnv();
   let repo: string;
 
   const git = (...args: string[]) =>
@@ -157,6 +159,93 @@ describe('changesSince', () => {
       expect(
         changesSince(path.join(repo, 'facades/a'), 'HEAD').files,
       ).to.deepEqual([]);
+    });
+  });
+});
+
+/**
+ * A git hook exports GIT_DIR, GIT_INDEX_FILE and GIT_WORK_TREE of the repo
+ * that is committing. The tests run inside the pre-commit hook, and must not
+ * write to that repo.
+ */
+describe('changesSince inside a git hook', () => {
+  const HOOK_ENV = ['GIT_DIR', 'GIT_INDEX_FILE', 'GIT_WORK_TREE'];
+  const saved: Record<string, string | undefined> = {};
+  let hookRepo: string;
+
+  /** Runs git in `dir` without any GIT_* variable of the environment. */
+  const gitIn = (dir: string, ...args: string[]) =>
+    execFileSync('git', args, {
+      cwd: dir,
+      encoding: 'utf8',
+      env: envWithoutGit(),
+    }).trim();
+  const hookRepoState = () => ({
+    commits: gitIn(hookRepo, 'rev-list', '--count', '--all'),
+    branches: gitIn(hookRepo, 'branch', '--format=%(refname:short)'),
+    index: fs.readFileSync(path.join(hookRepo, '.git/index')).toString('hex'),
+    config: fs.readFileSync(path.join(hookRepo, '.git/config'), 'utf8'),
+  });
+
+  before(() => {
+    hookRepo = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hook-')));
+    gitIn(hookRepo, 'init', '-q', '-b', 'main');
+    fs.writeFileSync(path.join(hookRepo, 'file.txt'), 'x');
+    gitIn(hookRepo, 'add', '-A');
+    gitIn(
+      hookRepo,
+      '-c',
+      'user.email=h@h',
+      '-c',
+      'user.name=h',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '-q',
+      '-m',
+      'hook repo',
+    );
+    const values = [
+      path.join(hookRepo, '.git'),
+      path.join(hookRepo, '.git/index'),
+      hookRepo,
+    ];
+    HOOK_ENV.forEach((key, i) => {
+      saved[key] = process.env[key];
+      process.env[key] = values[i];
+    });
+  });
+
+  after(() => {
+    for (const key of HOOK_ENV) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+    fs.rmSync(hookRepo, {recursive: true, force: true});
+  });
+
+  describe('with the fixture repo of the tests', () => {
+    isolateFromRepoGitEnv();
+    let repo: string;
+
+    afterEach(() => fs.rmSync(repo, {recursive: true, force: true}));
+
+    it('leaves the repo of the hook alone', () => {
+      const before = hookRepoState();
+      repo = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'since-')));
+      const git = (...args: string[]) =>
+        execFileSync('git', args, {cwd: repo, stdio: 'pipe'});
+      git('init', '-q', '-b', 'main');
+      git('config', 'user.email', 't@t');
+      git('config', 'user.name', 't');
+      git('config', 'commit.gpgsign', 'false');
+      fs.writeFileSync(path.join(repo, 'package.json'), '{"workspaces":[]}');
+      git('add', '-A');
+      git('commit', '-q', '-m', 'base');
+
+      expect(changesSince(repo, 'HEAD').files).to.deepEqual([]);
+      expect(hookRepoState()).to.deepEqual(before);
+      expect(gitIn(repo, 'log', '--format=%s')).to.equal('base');
     });
   });
 });

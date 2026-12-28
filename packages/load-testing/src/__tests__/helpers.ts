@@ -48,6 +48,36 @@ export function heavy(count: number, max: number): HeavyApis {
   };
 }
 
+/** A git hook exports GIT_DIR, GIT_INDEX_FILE and more GIT_* variables. */
+const isGitEnv = (key: string) => key.startsWith('GIT_');
+
+/** `process.env` without any GIT_* variable. */
+export function envWithoutGit(): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !isGitEnv(key)),
+  );
+}
+
+/**
+ * Removes every GIT_* variable from `process.env` for the tests of the
+ * calling `describe`, and puts the values back after them. The pre-commit hook
+ * runs the tests, and without this the git commands of a fixture repo write to
+ * the repo that is committing.
+ */
+export function isolateFromRepoGitEnv(): void {
+  const saved: Record<string, string> = {};
+  before(() => {
+    for (const [key, value] of Object.entries(process.env)) {
+      if (!isGitEnv(key) || value === undefined) continue;
+      saved[key] = value;
+      delete process.env[key];
+    }
+  });
+  after(() => {
+    Object.assign(process.env, saved);
+  });
+}
+
 /** A test user for the pool. */
 export const USER = {username: 'u', password: 'p'};
 

@@ -14,8 +14,7 @@ import {
   UserTenant,
   UserTenantRepository,
 } from '@sourceloop/authentication-service';
-import {UserStatus} from '@sourceloop/core';
-import {AuthenticateErrorKeys} from '@sourceloop/core/src/enums';
+import {AuthenticateErrorKeys, UserStatus} from '@sourceloop/core';
 import bcrypt from 'bcrypt';
 import {UserDto} from '../models/user.dto';
 const saltRounds = 10;

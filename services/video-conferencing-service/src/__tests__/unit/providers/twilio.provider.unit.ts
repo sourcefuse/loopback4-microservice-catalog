@@ -113,7 +113,6 @@ describe('TwilioProvider (unit)', () => {
       expect(result).to.have.property('token').which.eql(jwtToken);
       expect(result).to.have.property('sessionId').which.eql(sessionId);
     });
-    /* eslint-disable no-unused-expressions */
 
     it('returns an error twilio fails to generate token', async () => {
       const twilioSessionOptions = {};
@@ -121,7 +120,7 @@ describe('TwilioProvider (unit)', () => {
       const call = async function () {
         await twilioProvider.value().getToken(sessionId, twilioSessionOptions);
       };
-      expect(call).to.be.rejected;
+      await expect(call()).to.be.rejected();
     });
   });
 
@@ -145,9 +144,9 @@ describe('TwilioProvider (unit)', () => {
 
     it('returns an error if twilio fails for archive id', async () => {
       sinon.stub(twilioService, 'fetchArchive').throws(twilioFailureError);
-      expect(async () => {
-        await twilioProvider.value().getArchives(archiveId);
-      }).to.be.rejected;
+      await expect(
+        twilioProvider.value().getArchives(archiveId),
+      ).to.be.rejected();
     });
   });
 

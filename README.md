@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://sourcefuse.github.io/arc-docs/arc-api-docs" target="blank"><img src="https://github.com/sourcefuse/loopback4-microservice-catalog/blob/master/docs/assets/logo-dark-bg.png?raw=true" width="180" alt="ARC Logo" /></a>
-</p> 
+</p>
 
 <p align="center">
   ARC by SourceFuse is an open-source Rapid Application Development framework for developing cloud-native enterprise applications, utilizing prebuilt microservices and standardized architectures for deployment on private and public clouds.
@@ -46,6 +46,26 @@ ARC API (aka Sourceloop), is a collection of pre-built microservices designed to
 The easiest way to get started with ARC API is to use its command line interface which can be installed using `npm install -g @sourceloop/cli`. The cli provides quick ways to scaffold a monorepo project, add microservices provided by sourceloop to your projects and many other useful stuff.
 
 > Checkout this step by step tutorial [here](packages/cli/tutorial.md).
+
+## LoopBack 8 overrides
+
+ARC API runs on LoopBack 8, but some packages it uses, `loopback4-soft-delete` 13, `@loopback/sequelize` and `@sourceloop/audit-log` 11, still declare LoopBack 7 peers. Without overrides npm stops with `ERESOLVE` or installs a second copy of the LoopBack packages. Add these overrides to the root `package.json` of your application (a monorepo scaffolded with `sl scaffold` already has the LoopBack ones):
+
+```json
+"overrides": {
+  "@loopback/core@>=7 <9": "^8.0.1",
+  "@loopback/repository@>=8 <10": "^9.0.1",
+  "@loopback/rest@>=15 <17": "^16.0.1",
+  "@loopback/boot@>=8 <10": "^9.0.1",
+  "@loopback/context@>=8 <10": "^9.0.1",
+  "@sourceloop/audit-log": {"@sourceloop/core": "^22.0.0"},
+  "@sourceloop/vault": {"@sourceloop/core": "^22.0.0"}
+}
+```
+
+The last two are needed only if you use `@sourceloop/audit-log` 11 or `@sourceloop/vault` 10, until those packages move to `@sourceloop/core` 22; without them each one gets its own older copy of `@sourceloop/core` and LoopBack 7. The `@sourceloop/vault` line is untested: vault 10 is built against `@sourceloop/core` 20 and is not part of this repository, so check your vault flows before relying on it.
+
+A monorepo needs npm 11 or later. npm 10, which ships with Node.js 22, ignores the root `overrides` inside a workspace when a `package-lock.json` already exists, so adding a service or a LoopBack package fails with `ERESOLVE`. A monorepo scaffolded with `sl scaffold` declares this in `devEngines`, so npm 10 stops with `EBADDEVENGINES` instead. On Node.js 22, run `npm install -g npm@11` first, also in Docker images and CI jobs that use Node.js 22. Node.js 24 and 26 ship with npm 11.
 
 ## Pre-built Micro-services
 
@@ -170,6 +190,7 @@ ARC API utilizes many LoopBack extensions in the micro-services provided, which 
 </table>
 
 ## ARC by SourceLoop – Kiro Powers
+
 ARC now provides official Kiro Powers to enhance developer productivity when working with ARC microservices inside the Kiro IDE.
 
 Kiro Powers provide contextual intelligence, best practices, and CLI automation tailored specifically for ARC (SourceLoop) services and LoopBack 4-based microservice architectures.
@@ -194,26 +215,26 @@ https://www.sourcefuse.com/lets-talk/
 
 ### Project Architect
 
-| Samarpan Bhattacharya |
-| :-------------------: |
+|            Samarpan Bhattacharya             |
+| :------------------------------------------: |
 | [![samarpanb]](https://github.com/samarpanB) |
 
 ### Technical Steering Committee
 
-| Samarpan Bhattacharya | Abir Ganguly |
-| :-------------------: | :----------: |
+|            Samarpan Bhattacharya             |                                                 Abir Ganguly                                                  |
+| :------------------------------------------: | :-----------------------------------------------------------------------------------------------------------: |
 | [![samarpanb]](https://github.com/samarpanB) | [<img src="https://github.com/a-ganguly.png?size=60" width="60" height="60" />](https://github.com/a-ganguly) |
 
 ### Lead Maintainer
 
-| Yesha Mavani |
-| :----------: |
+|                   Yesha Mavani                   |
+| :----------------------------------------------: |
 | [![yeshamavani]](https://github.com/yeshamavani) |
 
 ### Maintainers
 
-| Akshat Dubey | Vaibhav Bhalla | Piyush Singh Gaur | Sunny Tyagi |
-| :----------: | :------------: | :---------------: | :---------: |
+|                                                     Akshat Dubey                                                      |                        Vaibhav Bhalla                        |                     Piyush Singh Gaur                      |                   Sunny Tyagi                    |
+| :-------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------: | :--------------------------------------------------------: | :----------------------------------------------: |
 | [<img src="https://github.com/akshatdubeysf.png?size=60" width="60" height="60" />](https://github.com/akshatdubeysf) | [![vaibhavbhalla2505]](https://github.com/vaibhavbhalla2505) | [![piyushsinghgaur1]](https://github.com/piyushsinghgaur1) | [![tyagi-sunny]](https://github.com/Tyagi-Sunny) |
 
 ### Contributors

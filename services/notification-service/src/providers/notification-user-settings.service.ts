@@ -7,7 +7,7 @@ import {/* inject, */ BindingScope, Provider, injectable} from '@loopback/core';
  * - export interface NotificationUserSettings {}
  */
 import {repository} from '@loopback/repository';
-import {Subscriber} from 'loopback4-notifications/dist';
+import {Subscriber} from 'loopback4-notifications';
 import {Notification} from '../models';
 import {
   NotificationRepository,
