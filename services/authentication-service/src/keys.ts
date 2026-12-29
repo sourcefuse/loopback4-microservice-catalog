@@ -58,7 +58,8 @@ export namespace AuthServiceBindings {
 
   /**
    * Called after a user's password was changed or reset. The default provider
-   * ends all sessions of the user.
+   * ends all sessions of the user. The password is already saved, so a handler
+   * should catch errors that must not fail the request.
    */
   export const PasswordChangeHandler =
     BindingKey.create<PasswordChangeHandlerFn>(

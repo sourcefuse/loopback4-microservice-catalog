@@ -228,9 +228,10 @@ export class ForgetPasswordController {
       req.password,
     );
 
+    // The password is saved now, so end the sessions before any later step can fail
+    await this.passwordChangeHandler?.(updatedUser);
     await this.revokedTokensRepo.set(req.token, {
       token: req.token,
     });
-    await this.passwordChangeHandler?.(updatedUser);
   }
 }

@@ -2,8 +2,12 @@
 //
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
-import {Client, expect} from '@loopback/testlab';
-import {AuthenticateErrorKeys, RoleTypes} from '@sourceloop/core';
+import {Client, expect, sinon} from '@loopback/testlab';
+import {
+  AuthenticateErrorKeys,
+  RevokedTokenRepository,
+  RoleTypes,
+} from '@sourceloop/core';
 import {Strategies} from 'loopback4-authentication';
 import {AuthServiceBindings} from '../../keys';
 import {BearerTokenVerifyProvider} from '../../modules/auth';
@@ -51,6 +55,7 @@ describe('Sessions of a user after a password change', function (this: Mocha.Sui
   });
 
   afterEach(async () => {
+    sinon.restore();
     await app.stop();
     process.env = {...originalEnv};
   });
@@ -75,21 +80,39 @@ describe('Sessions of a user after a password change', function (this: Mocha.Sui
     const other = await login('bob');
     await nextSecond();
 
-    await client
-      .post('/auth/forget-password')
-      .send({...CLIENT, username: 'alice'})
-      .expect(204);
-    const token = (await app.get<TestHelperService>(TestHelperKey)).get(
-      'TOKEN',
-    );
-    await client
-      .patch('/auth/reset-password')
-      .send({...CLIENT, token, password: NEW_PASSWORD})
-      .expect(204);
+    await resetPassword(await forgotPassword('alice')).expect(204);
 
     await expectEnded(laptop);
     await expectEnded(phone);
     await expectActive(other);
+    await expectActive(await login('alice', NEW_PASSWORD));
+  });
+
+  it('rejects an auth code issued before the password change', async () => {
+    const laptop = await login('alice');
+    const unusedCode = await loginCode('alice');
+    const otherCode = await loginCode('bob');
+    await nextSecond();
+
+    await changePassword(laptop).expect(200);
+
+    const {body} = await exchange(unusedCode).expect(401);
+    expect(body.error.message).to.equal(AuthenticateErrorKeys.TokenRevoked);
+    await exchange(otherCode).expect(200);
+  });
+
+  it('ends the sessions when the reset link cannot be revoked', async () => {
+    const laptop = await login('alice');
+    await nextSecond();
+    const token = await forgotPassword('alice');
+    const set = sinon
+      .stub(RevokedTokenRepository.prototype, 'set')
+      .rejects(new Error('cache is down'));
+
+    await resetPassword(token).expect(500);
+    set.restore();
+
+    await expectEnded(laptop);
     await expectActive(await login('alice', NEW_PASSWORD));
   });
 
@@ -124,16 +147,38 @@ describe('Sessions of a user after a password change', function (this: Mocha.Sui
     username: string,
     password = OLD_PASSWORD,
   ): Promise<Session> {
+    const code = await loginCode(username, password);
+    const {body} = await exchange(code).expect(200);
+    return body;
+  }
+
+  async function loginCode(
+    username: string,
+    password = OLD_PASSWORD,
+  ): Promise<string> {
     const {body} = await client
       .post('/auth/login')
       .send({...CLIENT, username, password})
       .expect(200);
-    const response = await client
-      .post('/auth/token')
-      .send({clientId: 'web', code: body.code})
-      .expect(200);
-    return response.body;
+    return body.code;
   }
+
+  const exchange = (code: string) =>
+    client.post('/auth/token').send({clientId: 'web', code});
+
+  /** Asks for a reset link and returns the token in it. */
+  async function forgotPassword(username: string) {
+    await client
+      .post('/auth/forget-password')
+      .send({...CLIENT, username})
+      .expect(204);
+    return (await app.get<TestHelperService>(TestHelperKey)).get('TOKEN');
+  }
+
+  const resetPassword = (token: unknown) =>
+    client
+      .patch('/auth/reset-password')
+      .send({...CLIENT, token, password: NEW_PASSWORD});
 
   function changePassword(session: Session, body: object = {}) {
     return client
