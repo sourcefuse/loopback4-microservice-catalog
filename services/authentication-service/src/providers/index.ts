@@ -45,6 +45,7 @@ export * from './local-signup.provider';
 export * from './otp-generate.provider';
 export * from './otp-sender.provider';
 export * from './otp.provider';
+export * from './password-change-handler.provider';
 export * from './saml-post-verify.provider';
 export * from './saml-pre-verify.provider';
 export * from './saml-signup.provider';

@@ -94,6 +94,7 @@ import {
   OtpGenerateProvider,
   OtpProvider,
   OtpSenderProvider,
+  PasswordChangeHandlerProvider,
   SamlPostVerifyProvider,
   SamlPreVerifyProvider,
   SamlSignupProvider,
@@ -395,6 +396,8 @@ export class AuthenticationServiceComponent implements Component {
       JwtPayloadProvider;
     this.providers[AuthServiceBindings.ForgotPasswordHandler.key] =
       ForgotPasswordProvider;
+    this.providers[AuthServiceBindings.PasswordChangeHandler.key] =
+      PasswordChangeHandlerProvider;
 
     this.providers[Strategies.Passport.AZURE_AD_VERIFIER.key] =
       AzureAdVerifyProvider;

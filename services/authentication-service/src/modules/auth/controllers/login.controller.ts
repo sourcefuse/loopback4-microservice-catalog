@@ -39,10 +39,12 @@ import {
 import * as jwt from 'jsonwebtoken';
 import {AuthorizeErrorKeys, authorize} from 'loopback4-authorization';
 import {LoginType} from '../../../enums';
+import {AuthServiceBindings} from '../../../keys';
 import {AuthClient, RefreshToken, User} from '../../../models';
 import {
   AuthCodeBindings,
   AuthCodeGeneratorFn,
+  PasswordChangeHandlerFn,
   UserValidationServiceBindings,
 } from '../../../providers';
 import {
@@ -109,6 +111,8 @@ export class LoginController {
     private readonly userValidationProvider: UserValidationFn,
     @repository(UserTokensValidAfterRepository)
     public userTokensValidAfterRepo?: UserTokensValidAfterRepository,
+    @inject(AuthServiceBindings.PasswordChangeHandler, {optional: true})
+    private readonly passwordChangeHandler?: PasswordChangeHandlerFn,
   ) {}
 
   @authenticateClient(STRATEGY.CLIENT_PASSWORD)
@@ -315,6 +319,8 @@ export class LoginController {
     await this._validateResetPasswordRequest(req, token, currentUser);
 
     const changePassword = await this._handlePasswordChange(req);
+    // The password is saved now, so end the sessions before any later check can fail
+    await this.passwordChangeHandler?.(changePassword);
     if (!currentUser.tenantId) {
       throw new HttpErrors.BadRequest('Tenant ID is required');
     }
