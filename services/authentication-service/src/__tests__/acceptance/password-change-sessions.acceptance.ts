@@ -29,7 +29,10 @@ const CLIENT = {
 
 type Session = {accessToken: string; refreshToken: string};
 
-describe('Sessions of a user after a password change', () => {
+describe('Sessions of a user after a password change', function (this: Mocha.Suite) {
+  // `nextSecond` alone can take one of the default two seconds.
+  this.timeout(10000);
+
   const originalEnv = {...process.env};
   let app: TestingApplication;
   let client: Client;
@@ -103,8 +106,9 @@ describe('Sessions of a user after a password change', () => {
 
   it('calls a custom handler in place of the default one', async () => {
     const usernames: string[] = [];
-    app.bind(AuthServiceBindings.PasswordChangeHandler).to(async user => {
+    app.bind(AuthServiceBindings.PasswordChangeHandler).to(user => {
       usernames.push(user.username);
+      return Promise.resolve();
     });
     const laptop = await login('alice');
     const phone = await login('alice');

@@ -3,7 +3,13 @@
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 import {expect, sinon} from '@loopback/testlab';
-import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {
@@ -173,7 +179,10 @@ describe('bench-select main', () => {
   }
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'benchmarking-select-main-'));
+    // `process.cwd` gives the real path, and the macOS temp folder is a symlink.
+    root = realpathSync(
+      mkdtempSync(join(tmpdir(), 'benchmarking-select-main-')),
+    );
     givenFile('pkg/src/a.ts', '');
     process.chdir(join(root, 'pkg'));
     printed = sinon.stub(console, 'info');

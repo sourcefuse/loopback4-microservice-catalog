@@ -1142,7 +1142,10 @@ describe('writeScenario', () => {
 });
 
 describe('writeScenario of a browser scenario', () => {
-  const pkgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'load-testing-'));
+  // `require` caches by real path, and the macOS temp folder is a symlink.
+  const pkgDir = fs.realpathSync(
+    fs.mkdtempSync(path.join(os.tmpdir(), 'load-testing-')),
+  );
   after(() => fs.rmSync(pkgDir, {recursive: true}));
   const outDir = path.join(pkgDir, 'src/__tests__/load/.out');
   const file = path.join(pkgDir, 'dist/__tests__/load/b.load.js');
