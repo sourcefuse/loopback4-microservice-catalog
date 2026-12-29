@@ -82,7 +82,9 @@
     },
     "lodash": "^4.18.0",
     "undici": "^6.24.0",
-    "axios": "^1.15.2",
+    "axios": "^1.23.0",
+    "domutils": "^4.1.0",
+    "postcss-selector-parser": "^7.1.8",
     "tar": "^7.5.24",
     "minimatch@9": "^11.0.8",
     "minimatch@10": "^11.0.1",
@@ -127,7 +129,8 @@
     "@loopback/repository@>=8 <10": "$@loopback/repository",
     "@loopback/rest@>=15 <17": "$@loopback/rest",
     "@loopback/boot@>=8 <10": "$@loopback/boot",
-    "@loopback/context@>=8 <10": "$@loopback/context"
+    "@loopback/context@>=8 <10": "$@loopback/context",
+    "node-forge": "^1.6.0"
   },
   "dependencies": {
     "@lavamoat/allow-scripts": "^3.4.1",
