@@ -129,7 +129,8 @@
     "@loopback/repository@>=8 <10": "$@loopback/repository",
     "@loopback/rest@>=15 <17": "$@loopback/rest",
     "@loopback/boot@>=8 <10": "$@loopback/boot",
-    "@loopback/context@>=8 <10": "$@loopback/context"
+    "@loopback/context@>=8 <10": "$@loopback/context",
+    "node-forge": "^1.6.0"
   },
   "dependencies": {
     "@lavamoat/allow-scripts": "^3.4.1",
