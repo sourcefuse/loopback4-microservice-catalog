@@ -255,6 +255,22 @@ npm i @sourceloop/authentication-service
 
   These providers offer a flexible and modular approach to password hashing and verification within a LoopBack application. Users can easily swap out these implementations with their preferred hashing algorithms by overriding the providers, allowing for customization according to specific security requirements.
 
+- **Ending sessions when a password changes**
+
+  When a user changes or resets their password, all of their sessions end, in every tenant and including the one that made the change. The next request or token refresh of those sessions fails with `401 TokenRevoked`, and the user logs in again with the new password. An auth code issued before the change is rejected in the same way.
+
+  To do something else, for example to notify the user as well, bind your own provider to `AuthServiceBindings.PasswordChangeHandler`. It receives the user after the new password is saved.
+
+  ```ts
+  this.bind(AuthServiceBindings.PasswordChangeHandler).toProvider(
+    MyPasswordChangeHandlerProvider,
+  );
+  ```
+
+  A custom provider replaces the default one, so call `UserTokenRevocationService.revokeUserTokens(user.id)` in it to keep ending the sessions. An app that extends `LoginController` or `ForgetPasswordController` with its own constructor must pass the handler to `super`; one that extends `IdpLoginService` must pass `UserTokensValidAfterRepository`, or old auth codes stay valid.
+
+  If the handler throws, the request fails although the new password is already saved. Let it throw only when the sessions could not be ended, and catch the errors of anything less important, such as sending an email.
+
 - Start the application
   `npm start`
 

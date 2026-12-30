@@ -8,6 +8,7 @@ import {
   LOGGER,
   PublicKeysRepository,
   SuccessResponse,
+  UserTokensValidAfterRepository,
 } from '@sourceloop/core';
 import crypto, {generateKeyPairSync} from 'node:crypto';
 import * as jwt from 'jsonwebtoken';
@@ -88,6 +89,8 @@ export class IdpLoginService {
     private readonly currentUser: AuthUser | undefined,
     @inject(AuthServiceBindings.MarkUserActivity, {optional: true})
     private readonly userActivity?: IUserActivity,
+    @repository(UserTokensValidAfterRepository)
+    private readonly userTokensValidAfterRepo?: UserTokensValidAfterRepository,
   ) {}
 
   private readonly msInSecond = 1000;
@@ -173,7 +176,13 @@ export class IdpLoginService {
 
       const payload = (await this.jwtVerifier(resultCode, {
         audience: request.clientId,
-      })) as ClientAuthCode<User, typeof User.prototype.id>;
+      })) as ClientAuthCode<User, typeof User.prototype.id> & {iat?: number};
+      // The new token gets a fresh iat, so a revoked code must be stopped here
+      await this.userTokensValidAfterRepo?.assertNotRevoked({
+        id: payload.user?.id ?? payload.userId,
+        iat: payload.iat,
+        tenantId: payload.user?.defaultTenantId,
+      });
       if (payload.mfa) {
         throw new HttpErrors.Unauthorized(AuthErrorKeys.UserVerificationFailed);
       }

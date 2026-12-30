@@ -140,6 +140,8 @@ export type ForgotPasswordHandlerFn = (
   dto: DataObject<ForgetPasswordResponseDto>,
 ) => Promise<unknown>;
 
+export type PasswordChangeHandlerFn = (user: User) => Promise<void>;
+
 export type AuthCodeGeneratorFn = (
   client: AuthClient,
   user: AuthUser,

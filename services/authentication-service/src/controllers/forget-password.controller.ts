@@ -37,6 +37,7 @@ import {
   ForgotPasswordHandlerFn,
   JWTSignerFn,
   JWTVerifierFn,
+  PasswordChangeHandlerFn,
 } from '../providers';
 import {RevokedTokenRepository, UserRepository} from '../repositories';
 import {LoginHelperService} from '../services';
@@ -54,6 +55,8 @@ export class ForgetPasswordController {
     private readonly jwtSigner: JWTSignerFn<AnyObject>,
     @inject(AuthCodeBindings.JWT_VERIFIER.key)
     private readonly jwtVerifier: JWTVerifierFn<AnyObject>,
+    @inject(AuthServiceBindings.PasswordChangeHandler, {optional: true})
+    private readonly passwordChangeHandler?: PasswordChangeHandlerFn,
   ) {}
 
   @authenticateClient(STRATEGY.CLIENT_PASSWORD)
@@ -220,8 +223,13 @@ export class ForgetPasswordController {
     });
     await this.loginHelperService.verifyClientUserLogin(req, client, user);
 
-    await this.userRepo.changePassword(payload.user.username, req.password);
+    const updatedUser = await this.userRepo.changePassword(
+      payload.user.username,
+      req.password,
+    );
 
+    // The password is saved now, so end the sessions before any later step can fail
+    await this.passwordChangeHandler?.(updatedUser);
     await this.revokedTokensRepo.set(req.token, {
       token: req.token,
     });

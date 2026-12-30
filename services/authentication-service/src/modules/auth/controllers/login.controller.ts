@@ -24,6 +24,7 @@ import {
   STATUS_CODE,
   SuccessResponse,
   UserStatus,
+  UserTokensValidAfterRepository,
   X_TS_TYPE,
   getModelSchemaRefSF,
 } from '@sourceloop/core';
@@ -35,12 +36,15 @@ import {
   authenticate,
   authenticateClient,
 } from 'loopback4-authentication';
+import * as jwt from 'jsonwebtoken';
 import {AuthorizeErrorKeys, authorize} from 'loopback4-authorization';
 import {LoginType} from '../../../enums';
+import {AuthServiceBindings} from '../../../keys';
 import {AuthClient, RefreshToken, User} from '../../../models';
 import {
   AuthCodeBindings,
   AuthCodeGeneratorFn,
+  PasswordChangeHandlerFn,
   UserValidationServiceBindings,
 } from '../../../providers';
 import {
@@ -105,6 +109,10 @@ export class LoginController {
     private readonly getAuthCode: AuthCodeGeneratorFn,
     @inject(UserValidationServiceBindings.VALIDATE_USER)
     private readonly userValidationProvider: UserValidationFn,
+    @repository(UserTokensValidAfterRepository)
+    public userTokensValidAfterRepo?: UserTokensValidAfterRepository,
+    @inject(AuthServiceBindings.PasswordChangeHandler, {optional: true})
+    private readonly passwordChangeHandler?: PasswordChangeHandlerFn,
   ) {}
 
   @authenticateClient(STRATEGY.CLIENT_PASSWORD)
@@ -311,6 +319,8 @@ export class LoginController {
     await this._validateResetPasswordRequest(req, token, currentUser);
 
     const changePassword = await this._handlePasswordChange(req);
+    // The password is saved now, so end the sessions before any later check can fail
+    await this.passwordChangeHandler?.(changePassword);
     if (!currentUser.tenantId) {
       throw new HttpErrors.BadRequest('Tenant ID is required');
     }
@@ -541,6 +551,7 @@ export class LoginController {
     if (!refreshPayload) {
       throw new HttpErrors.Unauthorized(AuthErrorKeys.TokenExpired);
     }
+    await this.rejectIfUserTokensRevoked(req.refreshToken, refreshPayload);
     const authClient = await this.authClientRepository.findOne({
       where: {
         clientId: refreshPayload.clientId,
@@ -561,5 +572,27 @@ export class LoginController {
       refreshPayload: refreshPayload,
       authClient: authClient,
     };
+  }
+
+  private async rejectIfUserTokensRevoked(
+    refreshToken: string,
+    refreshPayload: RefreshToken,
+  ): Promise<void> {
+    const accessToken = jwt.decode(
+      refreshPayload.accessToken,
+    ) as jwt.JwtPayload;
+    const isRevoked = await this.userTokensValidAfterRepo?.isRevoked(
+      refreshPayload.userId,
+      accessToken?.iat,
+      refreshPayload.tenantId,
+    );
+    if (!isRevoked) {
+      return;
+    }
+    await this.refreshTokenRepo.delete(refreshToken);
+    if (refreshPayload.pubnubToken) {
+      await this.refreshTokenRepo.delete(refreshPayload.pubnubToken);
+    }
+    throw new HttpErrors.Unauthorized(AuthenticateErrorKeys.TokenRevoked);
   }
 }

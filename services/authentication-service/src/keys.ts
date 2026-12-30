@@ -7,6 +7,7 @@ import {BINDING_PREFIX} from '@sourceloop/core';
 import {
   ForgotPasswordHandlerFn,
   JwtPayloadFn,
+  PasswordChangeHandlerFn,
   PasswordDecryptionFn,
   PasswordHashingFn,
   PasswordVerifyFn,
@@ -53,6 +54,16 @@ export namespace AuthServiceBindings {
   export const ForgotPasswordHandler =
     BindingKey.create<ForgotPasswordHandlerFn>(
       `${BINDING_PREFIX}.forgetpassword.handler.provider`,
+    );
+
+  /**
+   * Called after a user's password was changed or reset. The default provider
+   * ends all sessions of the user. The password is already saved, so a handler
+   * should catch errors that must not fail the request.
+   */
+  export const PasswordChangeHandler =
+    BindingKey.create<PasswordChangeHandlerFn>(
+      `${BINDING_PREFIX}.passwordchange.handler.provider`,
     );
 
   export const ActorIdKey = BindingKey.create<ActorId>(
