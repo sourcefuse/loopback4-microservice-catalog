@@ -277,7 +277,7 @@ this.bind(NotifServiceBindings.Config).to({
 
 ### Notifications of the Logged-in User
 
-The `/notification-users` APIs only return and change the notifications of the logged-in user. By default, the `userId` of a notification user is compared with the `id` of the logged-in user. If your application sends notifications to user tenant ids, i.e. `receiver.to[].id` is a `userTenantId`, set `notificationUserIdKey` in application.ts:
+The `/notification-users` APIs of `NotificationUserController` only return and change the notifications of the logged-in user. This does not include `GET /notification-users/{id}/notification`, which only checks the permission to view notifications. By default, the `userId` of a notification user is compared with the `id` of the logged-in user. If your application sends notifications to user tenant ids, i.e. `receiver.to[].id` is a `userTenantId`, set `notificationUserIdKey` in application.ts:
 
 ```ts
 this.bind(NotifServiceBindings.Config).to({
@@ -286,7 +286,7 @@ this.bind(NotifServiceBindings.Config).to({
 });
 ```
 
-If the token of the logged-in user does not have this property, these APIs respond with 403.
+If this property is missing in the token of the logged-in user, or is not a non-empty string, these APIs respond with 403.
 
 ### Blacklisting Users
 

@@ -415,12 +415,13 @@ export class NotificationUserController {
 
   /**
    * Returns the id that notifications of the current user are saved with.
-   * A missing id is rejected, because a filter on an undefined `userId` is
-   * ignored and would match the notifications of every user.
+   * Anything but a non-empty string is rejected: a filter on an undefined
+   * `userId` is ignored and would match the notifications of every user, and
+   * an object would be read as a query condition.
    */
   private _getUserId(currentUser: IAuthUserWithPermissions): string {
     const userId = currentUser[this.notifConfig?.notificationUserIdKey ?? 'id'];
-    if (!userId) {
+    if (typeof userId !== 'string' || !userId) {
       throw new HttpErrors.Forbidden(AuthorizeErrorKeys.NotAllowedAccess);
     }
     return userId;
@@ -430,8 +431,9 @@ export class NotificationUserController {
     id: string,
     currentUser: IAuthUserWithPermissions,
   ) {
+    const userId = this._getUserId(currentUser);
     const notificationUser = await this.notificationUserRepository.findById(id);
-    if (notificationUser.userId !== this._getUserId(currentUser)) {
+    if (notificationUser.userId !== userId) {
       throw new HttpErrors.Forbidden(AuthorizeErrorKeys.NotAllowedAccess);
     }
     return notificationUser;

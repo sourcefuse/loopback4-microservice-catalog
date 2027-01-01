@@ -15,6 +15,8 @@ const USER_ID = 'user-1';
 const USER_TENANT_ID = 'user-tenant-1';
 const OTHER_ID = 'other';
 
+type Method = keyof Pick<Client, 'get' | 'post' | 'patch' | 'delete'>;
+
 describe('Notification User Controller: notificationUserIdKey', () => {
   let app: NotificationApplication;
   let client: Client;
@@ -108,25 +110,33 @@ describe('Notification User Controller: notificationUserIdKey', () => {
     });
   }
 
-  it('rejects a token without the configured id', async () => {
-    givenConfig({
-      useCustomSequence: false,
-      notificationUserIdKey: 'userTenantId',
+  const invalidIds: [string, unknown][] = [
+    ['no', undefined],
+    ['an empty', ''],
+    ['an object as', {neq: 'nobody'}],
+  ];
+
+  for (const [name, userTenantId] of invalidIds) {
+    it(`rejects a token with ${name} configured id`, async () => {
+      givenConfig({
+        useCustomSequence: false,
+        notificationUserIdKey: 'userTenantId',
+      });
+      const [{id}] = await givenNotificationUsers(USER_ID, OTHER_ID);
+      const invalid = givenToken({id: USER_ID, userTenantId});
+
+      await send('get', basePath, invalid).expect(403);
+      await send('get', `${basePath}/count`, invalid).expect(403);
+      await send('patch', basePath, invalid).send({isRead: true}).expect(403);
+      await send('delete', basePath, invalid).expect(403);
+      await send('delete', `${basePath}/hard`, invalid).expect(403);
+      await send('get', `${basePath}/${id}`, invalid).expect(403);
+      await send('get', `${basePath}/absent`, invalid).expect(403);
+
+      const unchanged = await repo.find({where: {isRead: false}});
+      expect(userIds(unchanged)).to.deepEqual([OTHER_ID, USER_ID]);
     });
-    await givenNotificationUsers(USER_ID, OTHER_ID);
-    const noTenant = givenToken({id: USER_ID});
-
-    await send('get', basePath, noTenant).expect(403);
-    await send('get', `${basePath}/count`, noTenant).expect(403);
-    await send('patch', basePath, noTenant).send({isRead: true}).expect(403);
-    await send('delete', basePath, noTenant).expect(403);
-    await send('delete', `${basePath}/hard`, noTenant).expect(403);
-
-    expect(userIds(await repo.find({where: {isRead: false}}))).to.deepEqual([
-      OTHER_ID,
-      USER_ID,
-    ]);
-  });
+  }
 
   function givenConfig(config?: INotifServiceConfig) {
     if (config) {
@@ -140,32 +150,28 @@ describe('Notification User Controller: notificationUserIdKey', () => {
     );
   }
 
-  function send(
-    method: 'get' | 'post' | 'patch' | 'delete',
-    path: string,
-    bearer = token,
-  ) {
+  function send(method: Method, path: string, bearer = token) {
     return client[method](path).set('authorization', `Bearer ${bearer}`);
   }
-
-  function userIds(users: {userId: string}[]) {
-    return users.map(u => u.userId).sort((a, b) => a.localeCompare(b));
-  }
-
-  function givenToken(user: {id: string; userTenantId?: string}) {
-    return jwt.sign(
-      {
-        ...user,
-        username: 'test_user',
-        permissions: [
-          'ViewNotification',
-          'CreateNotification',
-          'UpdateNotification',
-          'DeleteNotification',
-        ],
-      },
-      process.env.JWT_SECRET ?? 'kdskssdkdfs',
-      {expiresIn: 180000, issuer: 'sf'},
-    );
-  }
 });
+
+function userIds(users: {userId: string}[]) {
+  return users.map(u => u.userId).sort((a, b) => a.localeCompare(b));
+}
+
+function givenToken(user: {id: string; userTenantId?: unknown}) {
+  return jwt.sign(
+    {
+      ...user,
+      username: 'test_user',
+      permissions: [
+        'ViewNotification',
+        'CreateNotification',
+        'UpdateNotification',
+        'DeleteNotification',
+      ],
+    },
+    process.env.JWT_SECRET ?? 'kdskssdkdfs',
+    {expiresIn: 180000, issuer: 'sf'},
+  );
+}
