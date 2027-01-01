@@ -38,14 +38,18 @@ import {
 } from 'loopback4-authentication';
 import {AuthorizeErrorKeys, authorize} from 'loopback4-authorization';
 import {PermissionKey} from '../enums/permission-key.enum';
+import {NotifServiceBindings} from '../keys';
 import {NotificationUser} from '../models';
 import {NotificationUserRepository} from '../repositories';
+import {INotifServiceConfig} from '../types';
 const basePath = '/notification-users';
 
 export class NotificationUserController {
   constructor(
     @repository(NotificationUserRepository)
     public notificationUserRepository: NotificationUserRepository,
+    @inject(NotifServiceBindings.Config, {optional: true})
+    private readonly notifConfig?: INotifServiceConfig | null,
   ) {}
 
   @authenticate(STRATEGY.BEARER)
@@ -81,7 +85,7 @@ export class NotificationUserController {
     @inject(AuthenticationBindings.CURRENT_USER)
     currentUser: IAuthUserWithPermissions,
   ): Promise<NotificationUser> {
-    if (currentUser.id !== notificationUser.userId) {
+    if (this._getUserId(currentUser) !== notificationUser.userId) {
       throw new HttpErrors.Forbidden(AuthorizeErrorKeys.NotAllowedAccess);
     }
     return this.notificationUserRepository.create(notificationUser);
@@ -125,8 +129,9 @@ export class NotificationUserController {
     @inject(AuthenticationBindings.CURRENT_USER)
     currentUser: IAuthUserWithPermissions,
   ): Promise<NotificationUser[]> {
+    const userId = this._getUserId(currentUser);
     const invalidFound = notificationUsers.some(
-      notificationUser => currentUser.id !== notificationUser.userId,
+      notificationUser => userId !== notificationUser.userId,
     );
     if (invalidFound) {
       throw new HttpErrors.Forbidden(AuthorizeErrorKeys.NotAllowedAccess);
@@ -408,12 +413,25 @@ export class NotificationUserController {
     );
   }
 
+  /**
+   * Returns the id that notifications of the current user are saved with.
+   * A missing id is rejected, because a filter on an undefined `userId` is
+   * ignored and would match the notifications of every user.
+   */
+  private _getUserId(currentUser: IAuthUserWithPermissions): string {
+    const userId = currentUser[this.notifConfig?.notificationUserIdKey ?? 'id'];
+    if (!userId) {
+      throw new HttpErrors.Forbidden(AuthorizeErrorKeys.NotAllowedAccess);
+    }
+    return userId;
+  }
+
   private async _verifyOwned(
     id: string,
     currentUser: IAuthUserWithPermissions,
   ) {
     const notificationUser = await this.notificationUserRepository.findById(id);
-    if (notificationUser.userId !== currentUser.id) {
+    if (notificationUser.userId !== this._getUserId(currentUser)) {
       throw new HttpErrors.Forbidden(AuthorizeErrorKeys.NotAllowedAccess);
     }
     return notificationUser;
@@ -426,7 +444,7 @@ export class NotificationUserController {
     const whereBuilder = new WhereBuilder(where);
     whereBuilder.and([
       {
-        userId: currentUser.id,
+        userId: this._getUserId(currentUser),
       },
     ]);
     return whereBuilder;
@@ -441,7 +459,7 @@ export class NotificationUserController {
       const whereBuilder = new WhereBuilder(filter.where);
       whereBuilder.and([
         {
-          userId: currentUser.id,
+          userId: this._getUserId(currentUser),
         },
       ]);
       filterBuilder.where(whereBuilder.build());
