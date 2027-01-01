@@ -275,6 +275,19 @@ this.bind(NotifServiceBindings.Config).to({
 
 2. Use the `SequelizeDataSource` in your audit datasource as the parent class. Refer [this](https://www.npmjs.com/package/@loopback/sequelize#step-1-configure-datasource) for more.
 
+### Notifications of the Logged-in User
+
+The `/notification-users` APIs of `NotificationUserController` only return and change the notifications of the logged-in user. This does not include `GET /notification-users/{id}/notification`, which only checks the permission to view notifications. By default, the `userId` of a notification user is compared with the `id` of the logged-in user. If your application sends notifications to user tenant ids, i.e. `receiver.to[].id` is a `userTenantId`, set `notificationUserIdKey` in application.ts:
+
+```ts
+this.bind(NotifServiceBindings.Config).to({
+  useCustomSequence: false,
+  notificationUserIdKey: 'userTenantId',
+});
+```
+
+If this property is missing in the token of the logged-in user, or is not a non-empty string, these APIs respond with 403.
+
 ### Blacklisting Users
 
 Here is a sample implementation of how we can blacklist a user(s).

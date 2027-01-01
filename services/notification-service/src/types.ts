@@ -17,7 +17,15 @@ export interface INotificationUserManager {
   getNotifUsers(notif: Notification): Promise<NotificationUser[]>;
 }
 
-export interface INotifServiceConfig extends IServiceConfig {}
+export interface INotifServiceConfig extends IServiceConfig {
+  /**
+   * Property of the logged-in user that is compared with the `userId` of a
+   * notification user in the `/notification-users` APIs. Set it to
+   * `userTenantId` if notifications are sent to user tenant ids.
+   * Defaults to `id`.
+   */
+  notificationUserIdKey?: 'id' | 'userTenantId';
+}
 
 export type INotificationFilterFunc = (
   notif: Notification,

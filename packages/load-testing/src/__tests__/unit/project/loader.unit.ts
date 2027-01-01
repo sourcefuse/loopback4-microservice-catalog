@@ -21,7 +21,10 @@ describe('loadScenarios', () => {
   let pkg: string;
 
   beforeEach(() => {
-    pkg = fs.mkdtempSync(path.join(os.tmpdir(), 'load-testing-pkg-'));
+    // `require` caches by real path, and the macOS temp folder is a symlink.
+    pkg = fs.realpathSync(
+      fs.mkdtempSync(path.join(os.tmpdir(), 'load-testing-pkg-')),
+    );
   });
   afterEach(() => fs.rmSync(pkg, {recursive: true}));
 
